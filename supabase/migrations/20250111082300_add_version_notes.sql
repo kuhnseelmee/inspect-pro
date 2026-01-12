@@ -1,0 +1,1 @@
+alter table public.inspection_templates add column if not exists version_notes text;

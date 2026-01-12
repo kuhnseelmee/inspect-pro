@@ -9,6 +9,9 @@ vi.mock('@/api/dataClient', () => ({
     entities: {
       FormSubmission: {
         update: vi.fn()
+      },
+      User: {
+        list: vi.fn()
       }
     },
     functions: {
@@ -44,10 +47,16 @@ describe('handleExtractionError', () => {
     const error = new Error('Low confidence extraction');
     const context = { submission_id: 'test-id', requires_review: true };
 
+    // Mock admin user lookup
+    data.entities.User.list.mockResolvedValue([
+      { id: 'admin-1', role: 'admin' },
+      { id: 'user-1', role: 'basic' }
+    ]);
+
     await handleExtractionError(error, context);
     // Verify notification was created (mock verification)
     expect(data.functions.invoke).toHaveBeenCalledWith('createNotification', {
-      recipient_id: 'admin-user-id', // TODO: Get actual admin user
+      recipient_id: 'admin-1',
       title: 'Form extraction needs_review',
       message: 'Form submission test-id requires attention: Low confidence extraction',
       notification_type: 'system',

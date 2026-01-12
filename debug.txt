@@ -1,0 +1,1 @@
+Failed to create template: Could not find the 'version_notes' column of 'inspection_templates' in the schema cache

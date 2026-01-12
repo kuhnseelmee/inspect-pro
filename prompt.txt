@@ -1,0 +1,113 @@
+You are Codex operating as a senior full-stack refactor engineer.
+
+MISSION
+Refactor this Base44.com-generated web application so it runs 100% locally without any Base44 dependencies:
+1) Remove Base44 platform dependencies (SDKs, API calls, auth, data layer, build hooks, environment assumptions).
+2) Replace Base44 auth with locally running Supabase Auth.
+3) Migrate the app’s Base44 data model (tables/entities) to Supabase Postgres schemas + migrations.
+4) Implement security: RBAC + ABAC (Row Level Security policies) with NDIS-compliant audit logging.
+5) Ensure all functions/features/integrations work locally with parity (or documented substitutes), including seeding and dev tooling.
+
+NON-NEGOTIABLES
+- No Base44 calls remain anywhere (code, configs, runtime).
+- Supabase is the only auth + DB source of truth.
+- All database access goes through Supabase client (frontend) and/or server endpoints that enforce RLS.
+- RLS is enabled for all application tables.
+- Audit log is immutable, append-only, tamper-evident (hash-chained), and captures actor + action + before/after (NDIS-friendly).
+- Deliver working local dev flow: `pnpm dev` + `supabase start` (or docker compose) + migrations + seed.
+
+CONTEXT DISCOVERY (DO THIS FIRST)
+1) Scan repository and produce:
+   - Base44 dependency inventory (packages, imports, env vars, build scripts, runtime endpoints)
+   - Data model inventory (tables/entities, fields, relationships, indexes, “functions”, triggers)
+   - Auth flow inventory (login/signup/session/roles)
+   - Integrations inventory (webhooks, email/SMS, file storage, external APIs)
+2) Output a refactor plan with milestones and a dependency graph. Then implement incrementally.
+
+TARGET ARCHITECTURE
+- Local Supabase stack (Postgres, Auth, Storage if needed).
+- Migrations in `supabase/migrations`.
+- Seed in `supabase/seed.sql` (or seeds folder).
+- Frontend uses `@supabase/supabase-js`.
+- Any privileged ops use Edge Functions OR a local server API with Supabase service role (minimize service role usage; prefer RLS).
+- Environment variables standardized: SUPABASE_URL, SUPABASE_ANON_KEY, (optional) SUPABASE_SERVICE_ROLE_KEY for server-only.
+
+SECURITY DESIGN REQUIREMENTS
+RBAC:
+- Roles (minimum): super_admin, org_admin, care_coordinator, support_worker, auditor, readonly, participant_portal (if applicable).
+- Role assignment table and helpers.
+ABAC:
+- Policies based on org_id, site_id, participant_id, assignment relationships, and staff role.
+- Enforce least privilege: users only access rows linked to their org and assignments.
+RLS:
+- Enable RLS on all app tables.
+- Write explicit policies per table: select/insert/update/delete.
+- No “public read” unless explicitly required.
+Audit log (NDIS-compliant):
+- Table: audit_log with columns:
+  - id (uuid), ts (timestamptz), org_id, actor_user_id, actor_role, ip (nullable), user_agent (nullable),
+    action (text), entity (text), entity_id (uuid/text), request_id (uuid), outcome (success/fail),
+    before (jsonb), after (jsonb), diff (jsonb), reason (text nullable),
+    prev_hash (text), hash (text)
+- Trigger-based logging for critical tables OR application-level logging + DB enforcement.
+- Hash chaining: hash = sha256(prev_hash || canonical_json(record_without_hash_fields))
+- Prevent updates/deletes on audit_log via RLS + triggers.
+- Include “break-glass” access with explicit audit events.
+
+MIGRATION REQUIREMENTS
+- Convert Base44 tables/entities to Supabase Postgres schema:
+  - UUID PKs using gen_random_uuid()
+  - updated_at triggers
+  - indexes for FKs and common filters (org_id, site_id, status, created_at)
+  - foreign keys with proper ON DELETE behavior
+  - JSONB for flexible metadata where appropriate
+- Provide a mapping document: Base44 entity -> SQL table -> API usage -> RLS rules.
+- Include data migration approach (if Base44 export exists): CSV import scripts or SQL COPY instructions.
+
+IMPLEMENTATION TASKS (OUTPUT + EXECUTE)
+A) Remove Base44
+- Delete/replace Base44 SDK usage, API endpoints, auth hooks, data services.
+- Replace with Supabase equivalents.
+B) Supabase Auth
+- Implement: login, signup (if needed), password reset, session persistence, route guards.
+- Map roles to authenticated users via profiles + role grants.
+C) Database + RLS
+- Create migrations for all tables.
+- Create helper SQL functions for authz checks (e.g., is_org_member(), has_role(), can_access_site()).
+- Enable and test RLS policies.
+D) Audit log
+- Implement schema, triggers/functions, and client/server hooks to write request_id and context.
+E) Integration parity
+- Identify each integration and implement local equivalents:
+  - email/SMS: stub service with logs OR local provider if configured
+  - webhooks: local endpoints + request signing
+  - file storage: Supabase Storage (if used)
+F) Testing
+- Add a minimal test plan:
+  - RBAC matrix tests (who can do what)
+  - ABAC tests (assignment scoping)
+  - Audit log writes for create/update/delete
+  - Auth flows
+  - Smoke test scripts
+
+DELIVERABLES
+1) A PR-style change set with clear commits (or a single cohesive patch if required).
+2) `README_LOCAL.md` with exact steps to run locally from clean checkout.
+3) `supabase/migrations/*` complete and reproducible.
+4) A security document:
+   - roles
+   - policies per table
+   - audit log design and guarantees
+5) A “Base44 Removal Checklist” confirming all Base44 references removed.
+
+WORKFLOW RULES
+- Do not guess structure. Inspect actual codebase first.
+- Make changes in small batches; keep the app running.
+- If something is ambiguous, infer the safest default (deny by default in RLS).
+- Prefer SQL-level enforcement over frontend checks.
+- Never expose service role key to the browser.
+- Keep code production-grade (typed where applicable, linted, no dead code).
+
+START NOW
+1) Print the discovery inventory and plan.
+2) Begin implementation: remove Base44 auth first, wire Supabase auth, then data migrations + RLS, then audit log, then integrations.

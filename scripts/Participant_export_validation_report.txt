@@ -1,0 +1,11 @@
+Participant_export (1).csv validation report
+No PII included. Rows refer to data rows; line includes header offset.
+
+Summary:
+- invalid_iso_date: 1
+- missing_required_value: 2
+
+Details:
+row 8, line 9, column last_name, issue missing_required_value
+row 35, line 36, column date_of_birth, issue invalid_iso_date
+row 44, line 45, column last_name, issue missing_required_value

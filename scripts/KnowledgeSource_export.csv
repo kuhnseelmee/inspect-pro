@@ -1,0 +1,2 @@
+source_name,description,source_type,document_ids,document_filters,access_level,allowed_user_roles,allowed_user_emails,is_active,metadata,usage_stats,id,created_date,updated_date,created_by_id,created_by,is_sample
+"Welcome Packs","","document_collection","[""694940c5508e7fba2ee66cb7"",""69436adaf5a961aad207266e"",""69426f60444b2077a353bf09""]","","authenticated","[]","[]","true","","","694d66229193e57190c48797","2025-12-25T16:28:18.498000","2025-12-25T16:28:18.498000","6923056ec300469fbae4768b","rdwooler@gmail.com","false"

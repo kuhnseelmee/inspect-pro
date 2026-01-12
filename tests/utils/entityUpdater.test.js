@@ -13,6 +13,9 @@ vi.mock('@/api/dataClient', () => ({
       },
       Property: {
         filter: vi.fn()
+      },
+      FormSubmission: {
+        update: vi.fn()
       }
     }
   }
@@ -44,6 +47,9 @@ describe('updateContractEntities', () => {
     });
     expect(result).toHaveProperty('contract_id', 'contract-123');
     expect(result).toHaveProperty('updated_entities', ['contract']);
+    expect(data.entities.FormSubmission.update).toHaveBeenCalledWith(submissionId, {
+      extraction_status: 'completed'
+    });
   });
 
   it('should handle property linking when address is extracted', async () => {

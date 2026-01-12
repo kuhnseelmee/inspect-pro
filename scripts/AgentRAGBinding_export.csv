@@ -1,0 +1,2 @@
+agent_name,knowledge_source_id,source_name,binding_type,priority,query_config,is_active,activated_at,deactivated_at,usage_stats,notes,id,created_date,updated_date,created_by_id,created_by,is_sample
+"participant_profiler","694d66229193e57190c48797","Welcome Packs","full_access","50","{""max_results"":10,""min_similarity"":0.5,""include_metadata"":true}","true","2025-12-25T16:28:42.445Z","","","","694d663e462ebca88482f1dd","2025-12-25T16:28:46.734000","2025-12-25T16:28:46.734000","6923056ec300469fbae4768b","rdwooler@gmail.com","false"
