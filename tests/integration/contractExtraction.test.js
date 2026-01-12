@@ -1,30 +1,37 @@
 // tests/integration/contractExtraction.test.js
 import { data } from '@/api/dataClient';
+import { createTestClient, generateTestUUID } from '../utils/testHelpers';
 
 describe('Contract Extraction Integration', () => {
+  let testClient;
   let createdTemplates = [];
   let createdSubmissions = [];
   let createdContracts = [];
+
+  beforeAll(() => {
+    // Use service role client for tests to bypass RLS
+    testClient = createTestClient();
+  });
 
   afterEach(async () => {
     // Clean up created entities in reverse order to avoid foreign key constraints
     for (const contractId of createdContracts) {
       try {
-        await data.entities.Contract.delete(contractId);
+        await testClient.from('contracts').delete().eq('id', contractId);
       } catch (error) {
         console.warn(`Failed to delete contract ${contractId}:`, error.message);
       }
     }
     for (const submissionId of createdSubmissions) {
       try {
-        await data.entities.FormSubmission.delete(submissionId);
+        await testClient.from('form_submissions').delete().eq('id', submissionId);
       } catch (error) {
         console.warn(`Failed to delete submission ${submissionId}:`, error.message);
       }
     }
     for (const templateId of createdTemplates) {
       try {
-        await data.entities.FormTemplate.delete(templateId);
+        await testClient.from('form_templates').delete().eq('id', templateId);
       } catch (error) {
         console.warn(`Failed to delete template ${templateId}:`, error.message);
       }
