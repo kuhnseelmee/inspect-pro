@@ -397,45 +397,72 @@ const extractFormData = async ({ submission_id, template_id, file_url }) => {
     throw new Error('Missing required fields: submission_id and template_id');
   }
 
-  // Match the template to get extraction rules and field mappings
-  const { matchContractTemplate } = await import('@/utils/templateMatcher');
-  const templateMatch = await matchContractTemplate(submission_id, template_id);
+  try {
+    // Update submission status to processing
+    await supabase
+      .from('form_submissions')
+      .update({
+        extraction_status: 'processing',
+        processing_started_at: new Date().toISOString()
+      })
+      .eq('id', submission_id);
 
-  // TODO: Implement actual data extraction (Task 1)
-  // TODO: Extract fields using rules (Task 3)
-  // TODO: Validate extracted data (Task 4)
-
-  // Mock extraction result for now
-  const extractedData = {};
-  const validatedData = {};
-
-  // If extraction and validation were successful, update entities
-  if (Object.keys(validatedData).length > 0) {
+    // Import utilities (will be available after previous tasks)
+    const { extractDocumentContent } = await import('@/utils/documentExtractor');
+    const { matchContractTemplate } = await import('@/utils/templateMatcher');
+    const { extractContractFields } = await import('@/utils/fieldExtractor');
+    const { validateContractData } = await import('@/utils/dataValidator');
     const { updateContractEntities } = await import('@/utils/entityUpdater');
-    const entityResult = await updateContractEntities(submission_id, validatedData);
-    // Update submission with entity creation results
+
+    // Step 1: Extract document content
+    const { content } = await extractDocumentContent(file_url);
+
+    // Step 2: Match template
+    const templateMatch = await matchContractTemplate(submission_id, template_id);
+
+    // Step 3: Extract fields
+    const extractedData = extractContractFields(content, templateMatch.extraction_rules);
+
+    // Step 4: Validate data
+    const validationResult = validateContractData(extractedData, templateMatch.field_mappings);
+
+    // Step 5: Update entities
+    const entityResult = await updateContractEntities(submission_id, validationResult.validated);
+
+    // Step 6: Update submission with results
+    await supabase
+      .from('form_submissions')
+      .update({
+        extraction_status: validationResult.errors.length === 0 ? 'completed' : 'needs_review',
+        extracted_data: validationResult.validated,
+        extraction_confidence: validationResult.overall_confidence,
+        processing_errors: validationResult.errors,
+        processing_completed_at: new Date().toISOString()
+      })
+      .eq('id', submission_id);
+
+    return {
+      success: validationResult.errors.length === 0,
+      submission_id,
+      extracted_data: validationResult.validated,
+      confidence: validationResult.overall_confidence,
+      errors: validationResult.errors,
+      contract_id: entityResult.contract_id
+    };
+
+  } catch (error) {
+    // Update submission with error status
+    await supabase
+      .from('form_submissions')
+      .update({
+        extraction_status: 'failed',
+        processing_errors: [error.message],
+        processing_completed_at: new Date().toISOString()
+      })
+      .eq('id', submission_id);
+
+    throw error;
   }
-
-  // Update submission status to processing
-  const { error: updateError } = await supabase
-    .from('form_submissions')
-    .update({
-      extraction_confidence: 0.5,
-      enriched: false,
-      processing_errors: ['Extraction not implemented locally yet']
-    })
-    .eq('id', submission_id);
-
-  if (updateError) throw updateError;
-
-  return {
-    success: false,
-    message: 'Form data extraction is not implemented locally yet.',
-    submission_id,
-    template_match: templateMatch,
-    extracted_data: {},
-    confidence: 0.5
-  };
 };
 
 const suggestFormTemplate = async ({ pdf_content, existing_templates }) => {
