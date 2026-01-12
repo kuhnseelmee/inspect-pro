@@ -1,6 +1,34 @@
 // src/utils/fieldExtractor.js
 import { validateContractData } from './dataValidator';
 
+/**
+ * Extracts contract fields from text using regex patterns with security validation.
+ *
+ * Applies an array of extraction rules to identify and extract specific contract fields
+ * from document text. Includes security checks to prevent ReDoS (Regular Expression Denial of Service)
+ * attacks and validates extracted data against basic business rules.
+ *
+ * @param {string} text - The document text content to extract fields from
+ * @param {Array<Object>} extractionRules - Array of extraction rule configurations
+ * @param {string} extractionRules[].field_name - Name of the field to extract (e.g., 'rent_amount')
+ * @param {string} extractionRules[].pattern - Regex pattern with capture group for field value
+ * @returns {Object} Extracted field data with confidence scores
+ *
+ * @throws {Error} When text is invalid (null, undefined, or not a string)
+ * @throws {Error} When extractionRules is not an array
+ * @throws {Error} When regex patterns are too long or contain dangerous constructs
+ *
+ * @example
+ * ```javascript
+ * const rules = [
+ *   { field_name: 'rent_amount', pattern: 'Monthly Rent:\\s*\\$([\\d,]+(?:\\.\\d+)?)' },
+ *   { field_name: 'lease_term', pattern: 'Lease Term:\\s*(\\d+)\\s*months' },
+ *   { field_name: 'start_date', pattern: 'Start Date:\\s*([\\d/\\-]+)' }
+ * ];
+ * const fields = extractContractFields(documentText, rules);
+ * console.log('Extracted rent:', fields.rent_amount, 'confidence:', fields.rent_amount_confidence);
+ * ```
+ */
 export const extractContractFields = (text, extractionRules) => {
   // Validate inputs
   if (!text || typeof text !== 'string') {

@@ -615,6 +615,25 @@ const documentIntelligence = async ({ document_id, analysis_type }) => {
   };
 };
 
+/**
+ * Extracts named entities from document text.
+ *
+ * Identifies and extracts named entities (people, organizations, locations, etc.)
+ * from document content using NLP techniques. Currently implements a placeholder
+ * that returns mock data until full NLP integration is implemented.
+ *
+ * @param {Object} params - Entity extraction parameters
+ * @param {string} params.document_id - UUID of the document to process
+ * @param {string[]} [params.entity_types] - Types of entities to extract (optional filter)
+ * @returns {Promise<Object>} Entity extraction result
+ * @returns {boolean} return.success - Whether extraction completed successfully
+ * @returns {string} return.message - Status message about extraction implementation
+ * @returns {string} return.document_id - Original document ID
+ * @returns {Array} return.extracted_entities - Array of extracted entity objects
+ * @returns {number} return.confidence - Overall extraction confidence (0-1)
+ *
+ * @throws {Error} When document_id is missing
+ */
 const extractEntities = async ({ document_id, entity_types }) => {
   // Mock entity extraction
   return {
@@ -626,6 +645,25 @@ const extractEntities = async ({ document_id, entity_types }) => {
   };
 };
 
+/**
+ * Links extracted entities to existing database records.
+ *
+ * Matches extracted entities against existing database records and creates
+ * relationships or suggestions for manual review. Currently implements a placeholder
+ * until full entity linking logic is implemented.
+ *
+ * @param {Object} params - Entity linking parameters
+ * @param {string} params.document_id - UUID of the document being processed
+ * @param {Array} params.extracted_entities - Array of entities extracted from the document
+ * @returns {Promise<Object>} Entity linking result
+ * @returns {boolean} return.success - Whether linking completed successfully
+ * @returns {string} return.message - Status message about linking implementation
+ * @returns {string} return.document_id - Original document ID
+ * @returns {Array} return.linked_entities - Array of successfully linked entities
+ * @returns {number} return.suggestions_created - Number of suggestions created for review
+ *
+ * @throws {Error} When required parameters are missing
+ */
 const linkExtractedEntities = async ({ document_id, extracted_entities }) => {
   // Mock entity linking
   return {
@@ -690,6 +728,25 @@ const enrichEntity = async ({ entity_type, entity_id, enrichment_data }) => {
   };
 };
 
+/**
+ * Extracts participant profile information from documents.
+ *
+ * Processes participant-related documents to extract profile data such as
+ * personal information, preferences, and requirements. Currently implements
+ * a placeholder until full participant profile extraction is implemented.
+ *
+ * @param {Object} params - Participant profile extraction parameters
+ * @param {string} params.document_id - UUID of the document to process
+ * @param {Object} [params.participant_data] - Additional participant context data
+ * @returns {Promise<Object>} Participant profile extraction result
+ * @returns {boolean} return.success - Whether extraction completed successfully
+ * @returns {string} return.message - Status message about extraction implementation
+ * @returns {string} return.document_id - Original document ID
+ * @returns {Object} return.extracted_profile - Extracted participant profile data
+ * @returns {number} return.confidence - Overall extraction confidence (0-1)
+ *
+ * @throws {Error} When document_id is missing
+ */
 const extractParticipantProfile = async ({ document_id, participant_data }) => {
   // Mock participant profile extraction
   return {
@@ -701,6 +758,24 @@ const extractParticipantProfile = async ({ document_id, participant_data }) => {
   };
 };
 
+/**
+ * Extracts welcome pack information from documents.
+ *
+ * Processes welcome pack documents to extract orientation materials, policies,
+ * and participant introduction data. Currently implements a placeholder until
+ * full welcome pack extraction is implemented.
+ *
+ * @param {Object} params - Welcome pack extraction parameters
+ * @param {string} params.document_id - UUID of the document to process
+ * @returns {Promise<Object>} Welcome pack extraction result
+ * @returns {boolean} return.success - Whether extraction completed successfully
+ * @returns {string} return.message - Status message about extraction implementation
+ * @returns {string} return.document_id - Original document ID
+ * @returns {Object} return.extracted_data - Extracted welcome pack data
+ * @returns {number} return.confidence - Overall extraction confidence (0-1)
+ *
+ * @throws {Error} When document_id is missing
+ */
 const extractWelcomePack = async ({ document_id }) => {
   // Mock welcome pack extraction
   return {

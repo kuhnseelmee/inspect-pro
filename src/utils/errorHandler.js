@@ -1,6 +1,44 @@
 // src/utils/errorHandler.js
 import { data } from '@/api/dataClient';
 
+/**
+ * Handles extraction pipeline errors with retry logic and notifications.
+ *
+ * Processes extraction errors by categorizing them as retryable or permanent failures,
+ * implementing exponential backoff for retries, and notifying administrators when
+ * manual intervention is required. Updates form submission status accordingly.
+ *
+ * @param {Error} error - The error that occurred during extraction processing
+ * @param {Object} context - Error handling context information
+ * @param {string} context.submission_id - UUID of the form submission that failed
+ * @param {number} [context.retry_count=0] - Number of retry attempts already made
+ * @param {boolean} [context.requires_review=false] - Whether the error requires manual review
+ * @returns {Promise<Object>} Error handling result with retry or final status information
+ * @returns {boolean} return.should_retry - Whether to retry the extraction
+ * @returns {number} return.retry_delay - Milliseconds to wait before retry (if should_retry=true)
+ * @returns {number} return.next_retry_count - Updated retry count for next attempt
+ * @returns {string} return.final_status - Final status if not retrying ('failed' or 'needs_review')
+ * @returns {boolean} return.notification_sent - Whether admin notification was sent
+ *
+ * @throws {Error} When required context parameters are missing
+ * @throws {Error} When database updates fail during error handling
+ *
+ * @example
+ * ```javascript
+ * try {
+ *   await extractFormData(params);
+ * } catch (error) {
+ *   const result = await handleExtractionError(error, {
+ *     submission_id: 'submission-123',
+ *     retry_count: 0,
+ *     requires_review: false
+ *   });
+ *   if (result.should_retry) {
+ *     // Schedule retry after result.retry_delay
+ *   }
+ * }
+ * ```
+ */
 export const handleExtractionError = async (error, context) => {
   const { submission_id, retry_count = 0, requires_review = false } = context;
 
@@ -28,13 +66,25 @@ export const handleExtractionError = async (error, context) => {
 
   // Create notification for manual intervention
   if (requires_review || !isRetryable) {
-    await data.functions.invoke('createNotification', {
-      recipient_id: 'admin-user-id', // TODO: Get actual admin user
-      title: `Form extraction ${finalStatus}`,
-      message: `Form submission ${submission_id} requires attention: ${error.message}`,
-      notification_type: 'system',
-      priority: requires_review ? 'normal' : 'high'
-    });
+    // Get admin users for notification
+    const users = await data.entities.User.list();
+    const adminUsers = users.filter(u => u.role === 'admin');
+
+    if (adminUsers.length > 0) {
+      // Send notification to first admin user, or could send to all admins
+      const adminId = adminUsers[0].id;
+
+      await data.functions.invoke('createNotification', {
+        recipient_id: adminId,
+        title: `Form extraction ${finalStatus}`,
+        message: `Form submission ${submission_id} requires attention: ${error.message}`,
+        notification_type: 'system',
+        priority: requires_review ? 'normal' : 'high'
+      });
+    } else {
+      // Fallback: log error if no admin users found
+      console.warn('No admin users found for notification');
+    }
   }
 
   return {
