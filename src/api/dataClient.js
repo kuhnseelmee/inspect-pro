@@ -310,6 +310,19 @@ const uploadParticipants = async (csvData) => {
   };
 };
 
+/**
+ * Updates staff member information in the database.
+ *
+ * Modifies staff records with new data while maintaining data integrity
+ * and triggering any necessary business logic updates.
+ *
+ * @param {Object} params - Update parameters
+ * @param {string} params.staff_id - UUID of the staff member to update
+ * @param {Object} params.data - Updated staff data object
+ * @returns {Promise<Object>} Updated staff record
+ *
+ * @throws {Error} When staff_id is missing
+ */
 const updateStaff = async ({ staff_id, data }) => {
   if (!staff_id) {
     throw new Error('Missing staff_id');
@@ -324,6 +337,22 @@ const updateStaff = async ({ staff_id, data }) => {
   return updated;
 };
 
+/**
+ * Initiates Form 18a tenancy agreement extraction process.
+ *
+ * Creates a placeholder tenancy agreement record for manual processing.
+ * This is a transitional function until full Form 18a extraction is implemented.
+ *
+ * @param {Object} params - Extraction parameters
+ * @param {string} params.document_id - UUID of the document to process
+ * @returns {Promise<Object>} Extraction initiation result
+ * @returns {boolean} return.success - Always false (placeholder implementation)
+ * @returns {boolean} return.requires_review - Always true for manual processing
+ * @returns {string} return.tenancy_agreement_id - ID of created placeholder record
+ * @returns {string} return.error - Explanation message
+ *
+ * @throws {Error} When document_id is missing
+ */
 const extractForm18a = async ({ document_id }) => {
   if (!document_id) {
     throw new Error('Missing document_id');
@@ -350,6 +379,36 @@ const extractForm18a = async ({ document_id }) => {
   };
 };
 
+/**
+ * Creates a notification for system users.
+ *
+ * Sends notifications to users about system events, form processing status,
+ * or other important updates requiring attention.
+ *
+ * @param {Object} params - Notification parameters
+ * @param {string} params.recipient_id - UUID of the user to notify
+ * @param {string} params.title - Notification title (required)
+ * @param {string} params.message - Notification message content
+ * @param {string} [params.notification_type='system'] - Type of notification
+ * @param {string} [params.priority='normal'] - Priority level (normal, high)
+ * @param {string} [params.related_entity_type] - Related entity type for context
+ * @param {string} [params.related_entity_id] - Related entity ID for linking
+ * @returns {Promise<Object>} Created notification record
+ *
+ * @throws {Error} When required fields are missing
+ *
+ * @example
+ * ```javascript
+ * await data.functions.invoke('createNotification', {
+ *   recipient_id: 'user-uuid',
+ *   title: 'Form extraction completed',
+ *   message: 'Contract data has been successfully extracted',
+ *   priority: 'normal',
+ *   related_entity_type: 'contract',
+ *   related_entity_id: 'contract-uuid'
+ * });
+ * ```
+ */
 const createNotification = async ({
   recipient_id,
   title,
@@ -392,6 +451,46 @@ const seedFormTemplates = async () => {
   };
 };
 
+/**
+ * Extracts structured data from contract form documents using a multi-step pipeline.
+ *
+ * This function orchestrates the complete contract extraction process:
+ * 1. Extracts text content from the document
+ * 2. Matches the document against a template with extraction rules
+ * 3. Applies regex patterns to extract specific fields
+ * 4. Validates extracted data against business rules
+ * 5. Updates related entities (contracts, properties, etc.)
+ *
+ * @param {Object} params - Extraction parameters
+ * @param {string} params.submission_id - UUID of the form submission record
+ * @param {string} params.template_id - UUID of the extraction template to use
+ * @param {string} params.file_url - URL of the document file to process
+ * @returns {Promise<Object>} Extraction result with success status, data, and metadata
+ * @returns {boolean} return.success - Whether extraction completed successfully
+ * @returns {string} return.submission_id - Original submission ID
+ * @returns {Object} return.extracted_data - Structured extracted data with confidence scores
+ * @returns {number} return.confidence - Overall extraction confidence (0-1)
+ * @returns {string[]} return.errors - Array of validation error messages
+ * @returns {string} return.contract_id - ID of created contract entity
+ *
+ * @throws {Error} When required parameters are missing
+ * @throws {Error} When document processing fails critically
+ *
+ * @example
+ * ```javascript
+ * const result = await data.functions.invoke('extractFormData', {
+ *   submission_id: '123e4567-e89b-12d3-a456-426614174000',
+ *   template_id: '456e7890-e89b-12d3-a456-426614174001',
+ *   file_url: 'https://storage.example.com/contract.pdf'
+ * });
+ *
+ * if (result.data.success) {
+ *   console.log('Contract extracted:', result.data.contract_id);
+ * } else {
+ *   console.log('Review needed:', result.data.errors);
+ * }
+ * ```
+ */
 const extractFormData = async ({ submission_id, template_id, file_url }) => {
   if (!submission_id || !template_id) {
     throw new Error('Missing required fields: submission_id and template_id');
@@ -451,16 +550,14 @@ const extractFormData = async ({ submission_id, template_id, file_url }) => {
     };
 
   } catch (error) {
-    // Update submission with error status
-    await supabase
-      .from('form_submissions')
-      .update({
-        extraction_status: 'failed',
-        processing_errors: [error.message],
-        processing_completed_at: new Date().toISOString()
-      })
-      .eq('id', submission_id);
+    // Use centralized error handler
+    const { handleExtractionError } = await import('@/utils/errorHandler');
+    const errorResult = await handleExtractionError(error, {
+      submission_id,
+      requires_review: false // or determine based on error type
+    });
 
+    // Re-throw to maintain API contract
     throw error;
   }
 };
@@ -688,12 +785,78 @@ const isIntegrationAvailable = (namespace, method) => {
   return integrationAvailability.has(`${namespace}.${method}`);
 };
 
+/**
+ * Main data client providing access to entities, functions, and integrations.
+ *
+ * This is the primary interface for database operations and external service integrations
+ * in the Inspect Pro application. It provides a unified API for CRUD operations on all
+ * entities and access to business logic functions.
+ *
+ * @namespace data
+ */
 export const data = {
+  /**
+   * Entity operations proxy providing CRUD methods for all database entities.
+   * @type {Proxy}
+   */
   entities,
+  /**
+   * Checks if an entity name is mapped to a database table.
+   * @function
+   * @param {string} entityName - Name of the entity to check
+   * @returns {boolean} True if entity is mapped to a table
+   */
   isEntityMapped,
+  /**
+   * Checks if a function is available locally.
+   * @function
+   * @param {string} functionName - Name of the function to check
+   * @returns {boolean} True if function is implemented
+   */
   isFunctionAvailable,
+  /**
+   * Checks if an integration method is available.
+   * @function
+   * @param {string} namespace - Integration namespace
+   * @param {string} method - Method name
+   * @returns {boolean} True if integration is available
+   */
   isIntegrationAvailable,
+  /**
+   * Function invocation interface for business logic operations.
+   * @namespace functions
+   */
   functions: {
+    /**
+     * Invokes a named function with the provided payload.
+     *
+     * This method provides access to all business logic functions including
+     * data extraction, file processing, notifications, and more.
+     *
+     * @param {string} name - Name of the function to invoke
+     * @param {Object} [payload={}] - Function parameters
+     * @returns {Promise<Object>} Function result wrapped in data object
+     * @returns {any} return.data - Function execution result
+     *
+     * @throws {Error} When function is not available
+     *
+     * @example
+     * ```javascript
+     * // Extract contract data
+     * const result = await data.functions.invoke('extractFormData', {
+     *   submission_id: 'uuid',
+     *   template_id: 'uuid',
+     *   file_url: 'https://...'
+     * });
+     *
+     * // Create notification
+     * await data.functions.invoke('createNotification', {
+     *   recipient_id: 'user-uuid',
+     *   title: 'Processing complete',
+     *   message: 'Your form has been processed'
+     * });
+     * ```
+     */
     invoke: async (name, payload = {}) => {
       if (!functionHandlers[name]) {
         throw new Error(`Function "${name}" is not available locally yet.`);
