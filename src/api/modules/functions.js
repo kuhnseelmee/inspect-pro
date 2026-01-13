@@ -605,6 +605,7 @@ const functionHandlers = {
   extractForm18a,
   createNotification,
   seedFormTemplates,
+  seedInitialTemplates: seedFormTemplates, // Alias for seedFormTemplates
   extractFormData,
   suggestFormTemplate,
   analyzeTemplates,
