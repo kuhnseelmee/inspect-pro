@@ -5,6 +5,7 @@ import { jsonArrayColumns, jsonObjectColumns, booleanColumns, normalizeJsonValue
 import { SEED_TEMPLATES } from '@/data/seedTemplates.js';
 import { SEED_STAFF } from '@/data/seedStaff.js';
 import { SEED_APP_ROLES } from '@/data/seedAppRoles.js';
+import { SEED_PARTICIPANTS } from '@/data/seedParticipants.js';
 
 const ragProxyUrl = import.meta.env.VITE_RAG_PROXY_URL;
 const ragGlobalIndexId = import.meta.env.VITE_RAG_GLOBAL_INDEX_ID || 'global';
@@ -467,6 +468,126 @@ const seedAppRoles = async () => {
 };
 
 /**
+ * Seeds predefined participants into the database.
+ *
+ * Inserts predefined participants from SEED_PARTICIPANTS into the participants table.
+ * Skips participants that already exist (based on ndis_number or shiftcare_id).
+ *
+ * @returns {Promise<Object>} Seeding result
+ * @returns {number} return.participants_created - Number of participants created
+ * @returns {number} return.participants_skipped - Number of participants already existing
+ * @returns {Array<string>} return.errors - Array of error messages if any
+ * @returns {boolean} return.success - Overall success status
+ */
+const seedParticipants = async () => {
+  try {
+    let created = 0;
+    let skipped = 0;
+    const errors = [];
+
+    for (const participant of SEED_PARTICIPANTS) {
+      try {
+        // Check if participant already exists by ndis_number or shiftcare_id
+        let existingQuery = supabase
+          .from('participants')
+          .select('id');
+
+        if (participant.ndis_number) {
+          existingQuery = existingQuery.eq('ndis_number', participant.ndis_number);
+        } else if (participant.shiftcare_id) {
+          existingQuery = existingQuery.eq('shiftcare_id', participant.shiftcare_id);
+        } else {
+          // Skip if no unique identifier
+          skipped++;
+          continue;
+        }
+
+        const { data: existing } = await existingQuery.maybeSingle();
+
+        if (existing) {
+          skipped++;
+          continue;
+        }
+
+        // Insert participant
+        const { error } = await supabase
+          .from('participants')
+          .insert({
+            shiftcare_id: participant.shiftcare_id,
+            ndis_number: participant.ndis_number,
+            first_name: participant.first_name,
+            last_name: participant.last_name,
+            preferred_name: participant.preferred_name,
+            pronouns: participant.pronouns,
+            email: participant.email,
+            mobile_phone: participant.mobile_phone,
+            date_of_birth: participant.date_of_birth,
+            sex_at_birth: participant.sex_at_birth,
+            cultural_background: participant.cultural_background,
+            languages: participant.languages,
+            communication_style: participant.communication_style,
+            behavioural_triggers: participant.behavioural_triggers,
+            calming_strategies: participant.calming_strategies,
+            daily_routine: participant.daily_routine,
+            sensory_profile: participant.sensory_profile,
+            mobility_profile: participant.mobility_profile,
+            allergies: participant.allergies,
+            dietary_requirements: participant.dietary_requirements,
+            gp_contact_id: participant.gp_contact_id,
+            preferred_hospital: participant.preferred_hospital,
+            risk_tier: participant.risk_tier,
+            consent_flags: participant.consent_flags,
+            plan_manager_contact_id: participant.plan_manager_contact_id,
+            ndis_plan: participant.ndis_plan,
+            goals_summary: participant.goals_summary,
+            profile_vector: participant.profile_vector,
+            pdt_state: participant.pdt_state,
+            property_id: participant.property_id,
+            care_level: participant.care_level,
+            status: participant.status,
+            photo_url: participant.photo_url,
+            tags: participant.tags,
+            funding_type: participant.funding_type,
+            service_type: participant.service_type,
+            ratio: participant.ratio,
+            managed_by: participant.managed_by,
+            km_per_shift_allowance: participant.km_per_shift_allowance,
+            km_policy_ref: participant.km_policy_ref,
+            km_requires_preapproval: participant.km_requires_preapproval,
+            km_notes: participant.km_notes,
+            medical_info_share_consent: participant.medical_info_share_consent,
+            consent_scope: participant.consent_scope,
+            assigned_staff_ids: participant.assigned_staff_ids,
+            is_sample: participant.is_sample
+          });
+
+        if (error) {
+          errors.push(`Failed to insert participant ${participant.preferred_name || participant.first_name}: ${error.message}`);
+        } else {
+          created++;
+        }
+      } catch (err) {
+        errors.push(`Error processing participant ${participant.preferred_name || participant.first_name}: ${err.message}`);
+      }
+    }
+
+    return {
+      success: errors.length === 0,
+      participants_created: created,
+      participants_skipped: skipped,
+      errors,
+      stats: {
+        participants_created: created,
+        participants_skipped: skipped,
+        errors
+      }
+    };
+  } catch (error) {
+    throw new Error(`Failed to seed participants: ${error.message}`);
+  }
+};
+
+/**
  * Extracts structured data from contract form documents using a multi-step pipeline.
  *
  * This function orchestrates the complete contract extraction process:
@@ -911,6 +1032,7 @@ const functionHandlers = {
   seedInitialTemplates: seedFormTemplates, // Alias for seedFormTemplates
   seedStaff,
   seedAppRoles,
+  seedParticipants,
   extractFormData,
   suggestFormTemplate,
   analyzeTemplates,
