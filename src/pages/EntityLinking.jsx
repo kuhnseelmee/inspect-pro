@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { useAuth } from '@/contexts/AuthContext';
 import { data as dataClient } from '@/api/dataClient';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { createPageUrl } from '@/utils';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -559,7 +560,7 @@ export default function EntityLinking() {
                     <Button
                       size="sm"
                       variant="outline"
-                      onClick={() => window.location.href = '/Documents'}
+                      onClick={() => window.location.href = createPageUrl('Documents')}
                       className="border-purple-500/30 text-purple-400"
                     >
                       <FileText className="w-4 h-4 mr-2" />
