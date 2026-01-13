@@ -2,6 +2,7 @@
 import { supabase } from '@/lib/supabase';
 import { parseCsv } from '@/utils/csv';
 import { jsonArrayColumns, jsonObjectColumns, booleanColumns, normalizeJsonValue, normalizeBooleanValue } from './entities.js';
+import { SEED_TEMPLATES } from '@/data/seedTemplates.js';
 
 const uploadParticipants = async (csvData) => {
   const { records } = parseCsv(csvData);
@@ -210,14 +211,83 @@ const createNotification = async ({
 /**
  * Seeds predefined form templates into the database.
  *
- * Initializes the system with standard form templates for common document types.
- * This feature is not available in local mode.
+ * Inserts predefined form templates from SEED_TEMPLATES into the form_templates table.
+ * Skips templates that already exist (based on template_name).
  *
- * @returns {Promise<void>}
- * @throws {Error} FEATURE_NOT_IMPLEMENTED when called in local mode
+ * @returns {Promise<Object>} Seeding result
+ * @returns {number} return.templates_created - Number of templates created
+ * @returns {number} return.templates_skipped - Number of templates already existing
+ * @returns {Array<string>} return.errors - Array of error messages if any
+ * @returns {boolean} return.success - Overall success status
  */
 const seedFormTemplates = async () => {
-  throw new Error('FEATURE_NOT_IMPLEMENTED: Form templates seeding is not available in local mode. This feature requires external template library.');
+  try {
+    let created = 0;
+    let skipped = 0;
+    const errors = [];
+
+    for (const template of SEED_TEMPLATES) {
+      try {
+        // Check if template already exists
+        const { data: existing } = await supabase
+          .from('form_templates')
+          .select('id')
+          .eq('template_name', template.template_name)
+          .maybeSingle();
+
+        if (existing) {
+          skipped++;
+          continue;
+        }
+
+        // Initialize usage stats
+        const usage_stats = {
+          total_uses: 0,
+          successful_extractions: 0,
+          failed_extractions: 0,
+          avg_confidence: 0,
+          avg_processing_time_ms: 0
+        };
+
+        // Insert template
+        const { error } = await supabase
+          .from('form_templates')
+          .insert({
+            template_name: template.template_name,
+            description: template.description,
+            category: template.category,
+            extraction_schema: template.extraction_schema,
+            extraction_prompt: template.extraction_prompt || '',
+            is_active: template.is_active !== false,
+            version: template.version || 'v1',
+            usage_stats,
+            is_sample: template.is_sample === true
+          });
+
+        if (error) {
+          errors.push(`Failed to insert ${template.template_name}: ${error.message}`);
+        } else {
+          created++;
+        }
+      } catch (err) {
+        errors.push(`Error processing ${template.template_name}: ${err.message}`);
+      }
+    }
+
+    return {
+      success: errors.length === 0,
+      templates_created: created,
+      templates_skipped: skipped,
+      errors,
+      stats: {
+        templates_created: created,
+        content_blocks_created: 0, // Not seeding content blocks in this implementation
+        errors
+      }
+    };
+  } catch (error) {
+    throw new Error(`Failed to seed templates: ${error.message}`);
+  }
 };
 
 /**
