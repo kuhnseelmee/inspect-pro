@@ -3,6 +3,30 @@ import { supabase } from '@/lib/supabase';
 import { parseCsv } from '@/utils/csv';
 import { jsonArrayColumns, jsonObjectColumns, booleanColumns, normalizeJsonValue, normalizeBooleanValue } from './entities.js';
 import { SEED_TEMPLATES } from '@/data/seedTemplates.js';
+import { SEED_STAFF } from '@/data/seedStaff.js';
+
+const ragProxyUrl = import.meta.env.VITE_RAG_PROXY_URL;
+const ragGlobalIndexId = import.meta.env.VITE_RAG_GLOBAL_INDEX_ID || 'global';
+const getRagProxyUrl = () => {
+  if (!ragProxyUrl) {
+    throw new Error('RAG proxy is not configured. Set VITE_RAG_PROXY_URL.');
+  }
+  return ragProxyUrl.replace(/\/$/, '');
+};
+
+const postRagProxy = async (path, payload) => {
+  const baseUrl = getRagProxyUrl();
+  const response = await fetch(`${baseUrl}${path}`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload),
+  });
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) {
+    throw new Error(data.detail || data.error || `RAG proxy request failed (${response.status})`);
+  }
+  return data;
+};
 
 const uploadParticipants = async (csvData) => {
   const { records } = parseCsv(csvData);
@@ -287,6 +311,85 @@ const seedFormTemplates = async () => {
     };
   } catch (error) {
     throw new Error(`Failed to seed templates: ${error.message}`);
+  }
+};
+
+/**
+ * Seeds predefined staff members into the database.
+ *
+ * Inserts predefined staff members from SEED_STAFF into the staff table.
+ * Skips staff members that already exist (based on email).
+ *
+ * @returns {Promise<Object>} Seeding result
+ * @returns {number} return.staff_created - Number of staff members created
+ * @returns {number} return.staff_skipped - Number of staff members already existing
+ * @returns {Array<string>} return.errors - Array of error messages if any
+ * @returns {boolean} return.success - Overall success status
+ */
+const seedStaff = async () => {
+  try {
+    let created = 0;
+    let skipped = 0;
+    const errors = [];
+
+    for (const staff of SEED_STAFF) {
+      try {
+        // Check if staff member already exists by email
+        if (staff.email) {
+          const { data: existing } = await supabase
+            .from('staff')
+            .select('id')
+            .eq('email', staff.email)
+            .maybeSingle();
+
+          if (existing) {
+            skipped++;
+            continue;
+          }
+        }
+
+        // Insert staff member
+        const { error } = await supabase
+          .from('staff')
+          .insert({
+            staff_name: staff.staff_name,
+            first_name: staff.first_name,
+            last_name: staff.last_name,
+            preferred_name: staff.preferred_name,
+            email: staff.email,
+            phone: staff.phone,
+            mobile_phone: staff.mobile_phone,
+            position: staff.position,
+            emp_basis: staff.emp_basis,
+            status: staff.status,
+            is_inspector: staff.is_inspector,
+            contractor_specializations: staff.contractor_specializations,
+            comments: staff.comments
+          });
+
+        if (error) {
+          errors.push(`Failed to insert ${staff.staff_name || staff.email}: ${error.message}`);
+        } else {
+          created++;
+        }
+      } catch (err) {
+        errors.push(`Error processing ${staff.staff_name || staff.email}: ${err.message}`);
+      }
+    }
+
+    return {
+      success: errors.length === 0,
+      staff_created: created,
+      staff_skipped: skipped,
+      errors,
+      stats: {
+        staff_created: created,
+        staff_skipped: skipped,
+        errors
+      }
+    };
+  } catch (error) {
+    throw new Error(`Failed to seed staff: ${error.message}`);
   }
 };
 
@@ -584,14 +687,71 @@ const generateWorkOrderSummary = async ({ work_order_id }) => {
  * @throws {Error} When required parameters are missing
  * @throws {Error} Feature not implemented
  */
-const invokeRAG = async ({ query, context_documents }) => {
+const invokeRAG = async ({ action = 'qna', query, context_documents, document_id, file_url, file_name, document_meta, options, force }) => {
+  if (action === 'ingest') {
+    if (!document_id) {
+      throw new Error('Missing required parameter: document_id');
+    }
+    if (!file_url) {
+      throw new Error('Missing required parameter: file_url');
+    }
+    return postRagProxy('/ingest', {
+      document_id,
+      file_url,
+      file_name,
+      document_meta,
+      force: Boolean(force),
+    });
+  }
+
   if (!query) {
     throw new Error('Missing required parameter: query');
   }
-  if (!context_documents || !Array.isArray(context_documents)) {
-    throw new Error('Invalid parameter: context_documents must be an array');
+
+  if (action === 'search') {
+    return postRagProxy('/query', {
+      document_id: ragGlobalIndexId,
+      query,
+      mode: options?.mode || 'hybrid',
+      options,
+      action,
+    });
   }
-  throw new Error('FEATURE_NOT_IMPLEMENTED: RAG (Retrieval-Augmented Generation) is not available in local mode. This feature requires vector database and AI service integration.');
+
+  const resolvedDocuments = Array.isArray(context_documents) ? context_documents : [];
+  const resolvedDocumentId = document_id || resolvedDocuments[0];
+
+  if (!resolvedDocumentId) {
+    throw new Error('Missing required parameter: document_id');
+  }
+  if (resolvedDocuments.length > 1) {
+    throw new Error('RAG proxy requires a single document_id for queries.');
+  }
+
+  return postRagProxy('/query', {
+    document_id: resolvedDocumentId,
+    query,
+    mode: options?.mode || 'hybrid',
+    options,
+    action,
+  });
+};
+
+const ragIngestDocument = async ({ document_id, file_url, file_name, document_meta, force = false }) => {
+  if (!document_id) {
+    throw new Error('Missing required parameter: document_id');
+  }
+  if (!file_url) {
+    throw new Error('Missing required parameter: file_url');
+  }
+
+  return postRagProxy('/ingest', {
+    document_id,
+    file_url,
+    file_name,
+    document_meta,
+    force: Boolean(force),
+  });
 };
 
 /**
@@ -676,6 +836,7 @@ const functionHandlers = {
   createNotification,
   seedFormTemplates,
   seedInitialTemplates: seedFormTemplates, // Alias for seedFormTemplates
+  seedStaff,
   extractFormData,
   suggestFormTemplate,
   analyzeTemplates,
@@ -687,6 +848,7 @@ const functionHandlers = {
   sendAutomatedQuoteRequests,
   generateWorkOrderSummary,
   invokeRAG,
+  ragIngestDocument,
   enrichEntity,
   extractParticipantProfile,
   extractWelcomePack,
