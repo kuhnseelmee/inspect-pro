@@ -4,6 +4,7 @@ import { parseCsv } from '@/utils/csv';
 import { jsonArrayColumns, jsonObjectColumns, booleanColumns, normalizeJsonValue, normalizeBooleanValue } from './entities.js';
 import { SEED_TEMPLATES } from '@/data/seedTemplates.js';
 import { SEED_STAFF } from '@/data/seedStaff.js';
+import { SEED_APP_ROLES } from '@/data/seedAppRoles.js';
 
 const ragProxyUrl = import.meta.env.VITE_RAG_PROXY_URL;
 const ragGlobalIndexId = import.meta.env.VITE_RAG_GLOBAL_INDEX_ID || 'global';
@@ -390,6 +391,78 @@ const seedStaff = async () => {
     };
   } catch (error) {
     throw new Error(`Failed to seed staff: ${error.message}`);
+  }
+};
+
+/**
+ * Seeds predefined application roles into the database.
+ *
+ * Inserts predefined roles from SEED_APP_ROLES into the roles table.
+ * Skips roles that already exist (based on key or name).
+ *
+ * @returns {Promise<Object>} Seeding result
+ * @returns {number} return.roles_created - Number of roles created
+ * @returns {number} return.roles_skipped - Number of roles already existing
+ * @returns {Array<string>} return.errors - Array of error messages if any
+ * @returns {boolean} return.success - Overall success status
+ */
+const seedAppRoles = async () => {
+  try {
+    let created = 0;
+    let skipped = 0;
+    const errors = [];
+
+    for (const role of SEED_APP_ROLES) {
+      try {
+        // Check if role already exists by key or name
+        const { data: existing } = await supabase
+          .from('roles')
+          .select('id')
+          .or(`key.eq.${role.key},name.eq.${role.name}`)
+          .maybeSingle();
+
+        if (existing) {
+          skipped++;
+          continue;
+        }
+
+        // Insert role
+        const { error } = await supabase
+          .from('roles')
+          .insert({
+            name: role.name,
+            key: role.key,
+            description: role.description,
+            inherits_roles: role.inherits_roles,
+            is_system_role: role.is_system_role,
+            status: role.status,
+            color: role.color,
+            icon: role.icon
+          });
+
+        if (error) {
+          errors.push(`Failed to insert role ${role.name}: ${error.message}`);
+        } else {
+          created++;
+        }
+      } catch (err) {
+        errors.push(`Error processing role ${role.name}: ${err.message}`);
+      }
+    }
+
+    return {
+      success: errors.length === 0,
+      roles_created: created,
+      roles_skipped: skipped,
+      errors,
+      stats: {
+        roles_created: created,
+        roles_skipped: skipped,
+        errors
+      }
+    };
+  } catch (error) {
+    throw new Error(`Failed to seed app roles: ${error.message}`);
   }
 };
 
@@ -837,6 +910,7 @@ const functionHandlers = {
   seedFormTemplates,
   seedInitialTemplates: seedFormTemplates, // Alias for seedFormTemplates
   seedStaff,
+  seedAppRoles,
   extractFormData,
   suggestFormTemplate,
   analyzeTemplates,
