@@ -14,7 +14,15 @@ import json
 from config.settings import settings
 from modules.classifier import DocumentClassifier, EnhancedDocumentClassifier
 from modules.field_extractor import FieldExtractor
+from modules.inspection_analyzer import InspectionFindingAnalyzer
+from modules.document_extractor import DocumentWorkOrderExtractor
 from utils.document_text import fetch_document_text
+from api.models import (
+    AnalyzeInspectionFindingRequest,
+    AnalyzeInspectionFindingResponse,
+    ExtractWorkOrderFromDocumentRequest,
+    ExtractWorkOrderFromDocumentResponse
+)
 
 logger = logging.getLogger(__name__)
 
@@ -114,6 +122,8 @@ class ExtractFormDataResponse(BaseModel):
 _standard_classifier = None
 _enhanced_classifier = None
 _field_extractor = None
+_inspection_analyzer = None
+_document_extractor = None
 
 
 def get_classifier(enhanced: bool = False):
@@ -136,6 +146,22 @@ def get_field_extractor():
     if _field_extractor is None:
         _field_extractor = FieldExtractor()
     return _field_extractor
+
+
+def get_inspection_analyzer():
+    """Get inspection analyzer instance (singleton pattern)."""
+    global _inspection_analyzer
+    if _inspection_analyzer is None:
+        _inspection_analyzer = InspectionFindingAnalyzer()
+    return _inspection_analyzer
+
+
+def get_document_extractor():
+    """Get document extractor instance (singleton pattern)."""
+    global _document_extractor
+    if _document_extractor is None:
+        _document_extractor = DocumentWorkOrderExtractor()
+    return _document_extractor
 
 
 def _example_for_type(field_type: str) -> str:
@@ -410,6 +436,114 @@ async def extract_form_data(request: ExtractFormDataRequest):
             f"Extraction failed: {str(e)}",
             exc_info=True
         )
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail=f"Extraction failed: {str(e)}"
+        )
+
+
+@router.post(
+    "/analyze-inspection-finding",
+    response_model=AnalyzeInspectionFindingResponse,
+    status_code=status.HTTP_200_OK,
+    summary="Analyze inspection finding for work order",
+    description="Analyzes an inspection finding to determine if it requires a work order"
+)
+async def analyze_inspection_finding(request: AnalyzeInspectionFindingRequest):
+    """
+    Analyze inspection finding and generate work order recommendation.
+
+    Args:
+        request: AnalyzeInspectionFindingRequest with finding details
+
+    Returns:
+        AnalyzeInspectionFindingResponse with work order recommendation
+
+    Raises:
+        HTTPException: If analysis fails
+    """
+    start_time = time.time()
+
+    try:
+        analyzer = get_inspection_analyzer()
+
+        result = analyzer(
+            finding_description=request.finding_description,
+            finding_severity=request.finding_severity,
+            area_name=request.area_name,
+            property_context=request.property_context
+        )
+
+        processing_time = (time.time() - start_time) * 1000
+
+        return AnalyzeInspectionFindingResponse(
+            requires_work_order=result.requires_work_order,
+            urgency_level=result.urgency_level,
+            work_order_category=result.work_order_category,
+            estimated_cost_range=result.estimated_cost_range,
+            suggested_title=result.suggested_title,
+            suggested_description=result.suggested_description,
+            reasoning=result.reasoning,
+            confidence=0.85,  # TODO: Calculate actual confidence
+            processing_time_ms=processing_time
+        )
+
+    except Exception as e:
+        logger.error(f"Inspection finding analysis failed: {str(e)}", exc_info=True)
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail=f"Analysis failed: {str(e)}"
+        )
+
+
+@router.post(
+    "/extract-work-order",
+    response_model=ExtractWorkOrderFromDocumentResponse,
+    status_code=status.HTTP_200_OK,
+    summary="Extract work order from document",
+    description="Extracts structured work order details from document text"
+)
+async def extract_work_order(request: ExtractWorkOrderFromDocumentRequest):
+    """
+    Extract work order data from document.
+
+    Args:
+        request: ExtractWorkOrderFromDocumentRequest with document text
+
+    Returns:
+        ExtractWorkOrderFromDocumentResponse with extracted data
+
+    Raises:
+        HTTPException: If extraction fails
+    """
+    start_time = time.time()
+
+    try:
+        extractor = get_document_extractor()
+
+        result = extractor(
+            document_text=request.document_text,
+            document_type=request.document_type
+        )
+
+        processing_time = (time.time() - start_time) * 1000
+
+        return ExtractWorkOrderFromDocumentResponse(
+            is_work_order_candidate=result.is_work_order_candidate,
+            title=result.title,
+            description=result.description,
+            category=result.category,
+            priority=result.priority,
+            estimated_cost=result.estimated_cost,
+            contractor_name=result.contractor_name,
+            scheduled_date=result.scheduled_date,
+            extracted_items=result.extracted_items,
+            confidence=result.confidence,
+            processing_time_ms=processing_time
+        )
+
+    except Exception as e:
+        logger.error(f"Work order extraction failed: {str(e)}", exc_info=True)
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail=f"Extraction failed: {str(e)}"

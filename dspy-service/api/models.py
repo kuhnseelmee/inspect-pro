@@ -1,7 +1,7 @@
 """Pydantic models for API requests and responses"""
 
 from pydantic import BaseModel, Field
-from typing import Optional
+from typing import Optional, List
 
 
 class AnalyzeInspectionFindingRequest(BaseModel):
@@ -42,6 +42,42 @@ class AnalyzeInspectionFindingResponse(BaseModel):
     reasoning: str
     confidence: float = Field(
         default=0.0,
+        description="Confidence score 0-1",
+        ge=0.0,
+        le=1.0
+    )
+    processing_time_ms: Optional[float] = None
+
+
+class ExtractWorkOrderFromDocumentRequest(BaseModel):
+    """Request model for extracting work order from document"""
+
+    document_text: str = Field(
+        ...,
+        description="Full text content from document",
+        min_length=1,
+        max_length=10000
+    )
+    document_type: str = Field(
+        ...,
+        description="Type of document",
+        pattern="^(quote|maintenance_report|tenant_request|invoice|inspection_report|email|unknown)$"
+    )
+
+
+class ExtractWorkOrderFromDocumentResponse(BaseModel):
+    """Response model for document work order extraction"""
+
+    is_work_order_candidate: bool
+    title: str
+    description: str
+    category: str
+    priority: str
+    estimated_cost: float
+    contractor_name: str
+    scheduled_date: str
+    extracted_items: List[str]
+    confidence: float = Field(
         description="Confidence score 0-1",
         ge=0.0,
         le=1.0
