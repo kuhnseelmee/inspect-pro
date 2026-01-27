@@ -11,3 +11,9 @@ def test_extract_work_order_signature_exists():
     """Test that ExtractWorkOrderFromDocument signature is defined"""
     from signatures.document_signatures import ExtractWorkOrderFromDocument
     assert ExtractWorkOrderFromDocument is not None
+
+
+def test_optimize_maintenance_schedule_signature_exists():
+    """Test that OptimizeMaintenanceSchedule signature is defined"""
+    from signatures.maintenance_signatures import OptimizeMaintenanceSchedule
+    assert OptimizeMaintenanceSchedule is not None
