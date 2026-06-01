@@ -1,4 +1,10 @@
-import { getAuthAccountType, getAuthUserRole } from '@/utils/authUser';
+import { getAuthAccountType } from '@/utils/authUser';
+import {
+  buildAuthzContext,
+  canAccessRecord,
+  getResourceScopeRules,
+  getUserRole as getAuthzUserRole,
+} from '@/lib/authz';
 
 /**
  * Permission utility for role-based access control
@@ -185,7 +191,7 @@ export const DEFAULT_PERMISSIONS = {
  * Get user's permission role, with fallbacks
  */
 export function getUserRole(user) {
-  return getAuthUserRole(user);
+  return getAuthzUserRole(user);
 }
 
 /**
@@ -207,6 +213,30 @@ export function hasPermission(user, resource, action, customPermissions = null) 
   if (!permissions || !permissions[resource]) return false;
 
   return permissions[resource][action] === true;
+}
+
+/**
+ * Check whether the user can access a resource instance with ABAC-aware scope rules.
+ * This keeps the existing RBAC helper intact and layers tenant ownership logic on top.
+ */
+export function canAccess(user, resource, action, record = null, customPermissions = null, profile = null) {
+  if (!hasPermission(user, resource, action, customPermissions)) {
+    return false;
+  }
+
+  return canAccessRecord(user, resource, action, record, profile);
+}
+
+/**
+ * Check whether the user can access a tenant-scoped resource, even without a record instance.
+ */
+export function canAccessTenantResource(user, resource, action, profile = null) {
+  const context = buildAuthzContext(user, profile);
+  if (!context.isAuthenticated) return false;
+  if (context.isAdmin) return true;
+
+  const rules = getResourceScopeRules(resource);
+  return rules.orgRequired ? Boolean(context.orgId) : true;
 }
 
 /**

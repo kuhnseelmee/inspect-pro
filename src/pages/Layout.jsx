@@ -4,7 +4,6 @@ import { Link } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
 import { useAuth } from '@/contexts/AuthContext';
 import {
-  LayoutDashboard,
   Building2,
   ClipboardList,
   FileCheck2,
@@ -48,10 +47,9 @@ import { PWAInstallPrompt } from '@/components/offline/PWAInstaller';
 import NotificationBell from '@/components/notifications/NotificationBell';
 import BottomNavigation from '@/components/mobile/BottomNavigation';
 import { isAdmin, isInspector } from '@/components/utils/permissions';
-import { getAuthUserRole } from '@/utils/authUser';
 
 export default function Layout({ children, currentPageName }) {
-  const { user, loading, signOut } = useAuth();
+  const { user, loading, signOut, authz } = useAuth();
   const [mobileMenuOpen, setMobileMenuOpen] = React.useState(false);
   const [openSections, setOpenSections] = React.useState({});
 
@@ -65,7 +63,7 @@ export default function Layout({ children, currentPageName }) {
 
   // Dynamic navigation based on user role
   const getNavigation = () => {
-    const userRole = getAuthUserRole(user);
+    const userRole = authz?.role || 'basic';
 
     if (isAdmin(user)) {
       return {
@@ -633,7 +631,7 @@ export default function Layout({ children, currentPageName }) {
                 </div>
                 <div className="flex-1 min-w-0">
                   <p className="text-sm font-medium truncate">{user.user_metadata?.full_name || user.email}</p>
-                  <p className="text-xs text-gray-500 truncate">{getAuthUserRole(user) || 'User'}</p>
+                  <p className="text-xs text-gray-500 truncate">{authz?.role || 'User'}</p>
                 </div>
                 <NotificationBell user={user} />
               </div>

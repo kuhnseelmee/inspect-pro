@@ -18,6 +18,19 @@ const jsonObjectColumns = new Set(['ndis_plan']);
 
 const booleanColumns = new Set(['km_requires_preapproval', 'is_sample']);
 
+const scopeQueryToOrg = (query, tableName) => {
+  if (!orgScopedTables.has(tableName)) {
+    return query;
+  }
+
+  const orgId = getCurrentOrgId();
+  if (!orgId) {
+    return query;
+  }
+
+  return query.eq('org_id', orgId);
+};
+
 const normalizeJsonValue = (value, fallback) => {
   if (value === undefined || value === null || String(value).trim() === '') {
     return fallback;
@@ -49,7 +62,7 @@ const createEntity = (tableName) => {
         await initializeOrgContext();
       }
 
-      let query = supabase.from(tableName).select('*');
+      let query = scopeQueryToOrg(supabase.from(tableName).select('*'), tableName);
 
       // For org-scoped tables, the RLS will handle filtering
       // No need to add manual org_id filter since RLS policies enforce it
@@ -67,7 +80,7 @@ const createEntity = (tableName) => {
       return data || [];
     },
     filter: async (filters, orderBy) => {
-      let query = supabase.from(tableName).select('*');
+      let query = scopeQueryToOrg(supabase.from(tableName).select('*'), tableName);
       if (filters && typeof filters === 'object') {
         query = query.match(filters);
       }
@@ -81,11 +94,12 @@ const createEntity = (tableName) => {
       return data || [];
     },
     get: async (id) => {
-      const { data, error } = await supabase
+      let query = scopeQueryToOrg(supabase
         .from(tableName)
         .select('*')
-        .eq('id', id)
-        .maybeSingle();
+        .eq('id', id), tableName);
+
+      const { data, error } = await query.maybeSingle();
       if (error) throw error;
       return data ?? null;
     },
@@ -101,7 +115,10 @@ const createEntity = (tableName) => {
         finalPayload.org_id = getCurrentOrgId();
       }
 
-      const { data, error } = await supabase.from(tableName).insert(finalPayload).select('*').maybeSingle();
+      const { data, error } = await supabase.from(tableName)
+        .insert(finalPayload)
+        .select('*')
+        .maybeSingle();
       if (error) throw error;
       return data;
     },
@@ -112,22 +129,22 @@ const createEntity = (tableName) => {
         finalPayload.org_id = getCurrentOrgId();
       }
 
-      const { data, error } = await supabase
+      let query = scopeQueryToOrg(supabase
         .from(tableName)
         .update(finalPayload)
-        .eq('id', id)
-        .select('*')
-        .maybeSingle();
+        .eq('id', id), tableName);
+
+      const { data, error } = await query.select('*').maybeSingle();
       if (error) throw error;
       return data;
     },
     delete: async (id) => {
-      const { data, error } = await supabase
+      let query = scopeQueryToOrg(supabase
         .from(tableName)
         .delete()
-        .eq('id', id)
-        .select('*')
-        .maybeSingle();
+        .eq('id', id), tableName);
+
+      const { data, error } = await query.select('*').maybeSingle();
       if (error) throw error;
       return data;
     },
