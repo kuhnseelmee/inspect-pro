@@ -2,6 +2,7 @@
 import { lazy, Suspense } from 'react';
 import { Route } from 'react-router-dom';
 import { Loader2 } from 'lucide-react';
+import RouteAccessGate from '@/components/auth/RouteAccessGate';
 
 // Lazy load page components for code splitting
 const ABTestDashboard = lazy(() => import("@/pages/ABTestDashboard"));
@@ -128,7 +129,7 @@ export const routeConfig = [
   { path: "/about", element: About },
   { path: "/agentknowledgeguide", element: AgentKnowledgeGuide },
   { path: "/agentknowledgemanagement", element: AgentKnowledgeManagement },
-  { path: "/bulkuploadmonitoring", element: BulkUploadMonitoring },
+  { path: "/bulkuploadmonitoring", element: BulkUploadMonitoring, access: { roles: ['admin'] } },
   { path: "/complianceaudits", element: ComplianceAudits },
   { path: "/contacts", element: Contacts },
   { path: "/contractorportal", element: ContractorPortal },
@@ -160,30 +161,30 @@ export const routeConfig = [
   { path: "/propertylogs", element: PropertyLogs },
   { path: "/propertymaintenancecalendar", element: PropertyMaintenanceCalendar },
   { path: "/qasessions", element: QASessions },
-  { path: "/ragprocessingqueue", element: RAGProcessingQueue },
-  { path: "/rolemanagement", element: RoleManagement },
-  { path: "/scheduleoptimization", element: ScheduleOptimization },
+  { path: "/ragprocessingqueue", element: RAGProcessingQueue, access: { roles: ['admin'] } },
+  { path: "/rolemanagement", element: RoleManagement, access: { roles: ['admin'] } },
+  { path: "/scheduleoptimization", element: ScheduleOptimization, access: { roles: ['admin'] } },
   { path: "/semanticsearch", element: SemanticSearch },
   { path: "/settings", element: Settings },
-  { path: "/snowflakeintegration", element: SnowflakeIntegration },
-  { path: "/staffmanagement", element: StaffManagement },
+  { path: "/snowflakeintegration", element: SnowflakeIntegration, access: { roles: ['admin'] } },
+  { path: "/staffmanagement", element: StaffManagement, access: { roles: ['admin'] } },
   { path: "/tagmanagement", element: TagManagement },
-  { path: "/technicalreview", element: TechnicalReview },
-  { path: "/templatemanagementhub", element: TemplateManagementHub },
+  { path: "/technicalreview", element: TechnicalReview, access: { roles: ['admin'] } },
+  { path: "/templatemanagementhub", element: TemplateManagementHub, access: { roles: ['admin'] } },
   { path: "/templates", element: Templates },
   { path: "/tenancyagreements", element: TenancyAgreements },
   { path: "/tenantcommunication", element: TenantCommunication },
   { path: "/welcomepackreview", element: WelcomePackReview },
-  { path: "/workorderdashboard", element: WorkOrderDashboard },
+  { path: "/workorderdashboard", element: WorkOrderDashboard, access: { roles: ['admin', 'inspector'] } },
   { path: "/workorderdetails", element: WorkOrderDetails },
   { path: "/workorderschedule", element: WorkOrderSchedule },
   { path: "/workorders", element: WorkOrders },
-  { path: "/admin-role-updater", element: AdminRoleUpdater },
+  { path: "/admin-role-updater", element: AdminRoleUpdater, access: { roles: ['admin'] } },
 ];
 
 // Function to generate Route elements with lazy loading
 export const generateRoutes = () => {
-  return routeConfig.map(({ path, element: Component }) => (
+  return routeConfig.map(({ path, element: Component, access }) => (
     <Route
       key={path}
       path={path}
@@ -193,7 +194,9 @@ export const generateRoutes = () => {
             <Loader2 className="h-8 w-8 animate-spin" />
           </div>
         }>
-          <Component />
+          <RouteAccessGate access={access}>
+            <Component />
+          </RouteAccessGate>
         </Suspense>
       }
     />

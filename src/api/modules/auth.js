@@ -1,5 +1,6 @@
 // src/api/modules/auth.js
 import { supabase } from '@/lib/supabase';
+import { TENANT_SCOPED_TABLES } from '@/lib/authz';
 
 // Org context management
 let currentOrgId = null;
@@ -10,6 +11,8 @@ export const setCurrentOrgId = (orgId) => {
 };
 
 export const getCurrentOrgId = () => currentOrgId;
+
+export const orgScopedTables = TENANT_SCOPED_TABLES;
 
 export const initializeOrgContext = async () => {
   if (currentOrgId) return currentOrgId;
@@ -38,16 +41,6 @@ export const initializeOrgContext = async () => {
 
   return orgContextPromise;
 };
-
-// Tables that require org_id for proper RLS
-export const orgScopedTables = new Set([
-  'participants', 'staff', 'properties', 'contacts', 'work_orders',
-  'inspections', 'contracts', 'performance_reviews', 'notifications',
-  'entry_notices', 'auto_link_configs', 'custom_entity_types',
-  'document_templates', 'content_blocks', 'generated_documents',
-  'tag_categories', 'document_ai_configs', 'maintenance_reminder_configs',
-  'documents', 'form_submissions'
-]);
 
 export const setOrgContext = async ({ org_id }) => {
   if (!org_id) {

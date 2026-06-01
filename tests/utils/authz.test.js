@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { buildAuthzContext, canAccessRecord, canAccessTenantScope } from '@/lib/authz';
+import { buildAuthzContext, canAccessRecord, canAccessRoute, canAccessTenantScope } from '@/lib/authz';
 import { canAccess, hasPermission } from '@/components/utils/permissions.jsx';
 
 const baseUser = {
@@ -20,6 +20,21 @@ describe('authz', () => {
     expect(context.role).toBe('property_manager');
     expect(context.permissionsRole).toBe('property_manager');
     expect(context.isAuthenticated).toBe(true);
+  });
+
+  it('treats org_admin as an admin-level role', () => {
+    const context = buildAuthzContext(
+      {
+        id: 'user-2',
+        user_metadata: {
+          role: 'org_admin',
+          permissions_role: 'org_admin',
+        },
+      },
+      { org_id: 'org-1' }
+    );
+
+    expect(context.isAdmin).toBe(true);
   });
 
   it('blocks cross-tenant access for org-scoped records', () => {
@@ -57,6 +72,12 @@ describe('authz', () => {
   it('requires a tenant context for tenant-scoped resources', () => {
     expect(canAccessTenantScope(baseUser, 'documents', 'view', null, { org_id: 'org-1' })).toBe(true);
     expect(canAccessTenantScope(baseUser, 'documents', 'view', null, null)).toBe(false);
+  });
+
+  it('uses route access metadata for page-level authorization', () => {
+    expect(canAccessRoute(baseUser, { roles: ['property_manager'] }, { org_id: 'org-1' })).toBe(true);
+    expect(canAccessRoute(baseUser, { roles: ['admin'] }, { org_id: 'org-1' })).toBe(false);
+    expect(canAccessRoute(baseUser, { roles: ['property_manager'] }, null)).toBe(false);
   });
 
   it('preserves RBAC checks while adding ABAC checks', () => {

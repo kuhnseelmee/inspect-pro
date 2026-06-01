@@ -127,7 +127,7 @@ export function buildAuthzContext(user, profile = null) {
     accountType,
     metadata,
     isAuthenticated: Boolean(user),
-    isAdmin: role === 'admin',
+    isAdmin: ['admin', 'org_admin', 'super_admin'].includes(role),
   };
 }
 
@@ -211,6 +211,32 @@ export function canAccessTenantScope(user, resource, action, record = null, prof
 
   if (record) {
     return canAccessRecord(user, resource, action, record, profile);
+  }
+
+  return true;
+}
+
+export function canAccessRoute(user, access = {}, profile = null) {
+  const context = buildAuthzContext(user, profile);
+  if (!context.isAuthenticated) return false;
+  if (context.isAdmin) return true;
+
+  const {
+    roles = [],
+    accountTypes = [],
+    requireOrg = true,
+  } = access || {};
+
+  if (requireOrg && !context.orgId) {
+    return false;
+  }
+
+  if (roles.length > 0 && !roles.includes(context.role) && !roles.includes(context.permissionsRole)) {
+    return false;
+  }
+
+  if (accountTypes.length > 0 && !accountTypes.includes(context.accountType)) {
+    return false;
   }
 
   return true;

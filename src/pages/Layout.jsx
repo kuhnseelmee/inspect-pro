@@ -46,7 +46,6 @@ import OfflineIndicator from '@/components/offline/OfflineIndicator';
 import { PWAInstallPrompt } from '@/components/offline/PWAInstaller';
 import NotificationBell from '@/components/notifications/NotificationBell';
 import BottomNavigation from '@/components/mobile/BottomNavigation';
-import { isAdmin, isInspector } from '@/components/utils/permissions';
 
 export default function Layout({ children, currentPageName }) {
   const { user, loading, signOut, authz } = useAuth();
@@ -65,7 +64,7 @@ export default function Layout({ children, currentPageName }) {
   const getNavigation = () => {
     const userRole = authz?.role || 'basic';
 
-    if (isAdmin(user)) {
+    if (authz?.isAdmin) {
       return {
         single: [
           { name: 'Dashboard', icon: Home, page: 'Dashboard' }
@@ -434,7 +433,7 @@ export default function Layout({ children, currentPageName }) {
           }
         ]
       };
-    } else if (isInspector(user)) {
+    } else if (userRole === 'inspector') {
       return {
         single: [
           { name: 'Dashboard', icon: Home, page: 'Dashboard' }

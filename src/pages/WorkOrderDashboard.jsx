@@ -12,15 +12,13 @@ import {
   AlertTriangle,
   TrendingUp,
   DollarSign,
-  Users
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { isAdmin, isInspector } from '@/components/utils/permissions';
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, PieChart, Pie, Cell } from 'recharts';
 import { differenceInDays, isAfter, isBefore, startOfDay, format } from 'date-fns';
 
 export default function WorkOrderDashboard() {
-  const { user, loading } = useAuth();
+  const { loading, authz } = useAuth();
 
   const { data: workOrders = [], isLoading } = useQuery({
     queryKey: ['workOrders'],
@@ -28,7 +26,7 @@ export default function WorkOrderDashboard() {
     initialData: [],
   });
 
-  const canViewDashboard = isAdmin(user) || isInspector(user);
+  const canViewDashboard = authz?.isAdmin || authz?.role === 'inspector';
 
   if (loading || !canViewDashboard) {
     return (

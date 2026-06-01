@@ -1,32 +1,25 @@
 import React from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
+import { useAuth } from '@/contexts/AuthContext';
 import {
   LayoutDashboard,
   Building2,
-  FileCheck2,
   Wrench,
   Menu,
   Files
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
-export default function BottomNavigation({ user, onMenuClick }) {
+export default function BottomNavigation({ onMenuClick }) {
+  const { authz } = useAuth();
   const location = useLocation();
 
   const getNavItems = () => {
-    // Check both app_metadata and user_metadata
-    const appMetadata = user?.app_metadata || {};
-    const metadata = user?.user_metadata || {};
+    const userRole = authz?.role || 'basic';
+    const accountType = authz?.accountType || 'standard';
 
-    // Check all possible locations for role
-    const userRole = appMetadata.role || appMetadata.permissions_role ||
-      metadata.role || metadata.permissions_role ||
-      user?.role || 'basic';
-
-    const accountType = metadata.account_type || user?.account_type;
-
-    if (['admin', 'super_admin', 'org_admin'].includes(userRole)) {
+    if (authz?.isAdmin) {
       return [
         { name: 'Dashboard', icon: LayoutDashboard, page: 'Dashboard' },
         { name: 'Properties', icon: Building2, page: 'Properties' },

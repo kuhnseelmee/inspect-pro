@@ -16,16 +16,15 @@ import {
   Loader2
 } from 'lucide-react';
 import { toast } from 'sonner';
-import { getUserRole, getRoleDisplayName, getRoleColor, getRoleDescription, isAdmin } from '@/components/utils/permissions';
+import { getRoleDisplayName, getRoleColor } from '@/components/utils/permissions';
 
 export default function RoleManagement() {
   const queryClient = useQueryClient();
   const [searchTerm, setSearchTerm] = useState('');
-  const { user, loading } = useAuth();
+  const { loading, authz } = useAuth();
 
   // Check if user has permission to manage roles
-  const userRole = getUserRole(user);
-  const canManageRoles = isAdmin(user);
+  const canManageRoles = authz?.isAdmin;
 
   const { data: rolePermissions = [], isLoading: loadingRoles } = useQuery({
     queryKey: ['role-permissions'],
@@ -262,47 +261,51 @@ export default function RoleManagement() {
               </div>
             ) : (
               <div className="space-y-3">
-                {filteredUsers.map(u => (
-                  <div
-                    key={u.id}
-                    className="flex flex-col md:flex-row md:items-center justify-between gap-4 p-4 bg-[#1a2128] rounded-lg border border-[#2d3748]"
-                  >
-                    <div className="flex-1">
-                      <div className="flex items-center gap-2 mb-1">
-                        <p className="text-white font-medium">{u.full_name}</p>
-                        {u.role === 'admin' && (
-                          <Badge className="bg-purple-500/20 text-purple-500 text-xs">
-                            Platform Admin
-                          </Badge>
-                        )}
+                {filteredUsers.map((u) => {
+                  const roleName = u.permissions_role || u.role || 'standard_user';
+
+                  return (
+                    <div
+                      key={u.id}
+                      className="flex flex-col md:flex-row md:items-center justify-between gap-4 p-4 bg-[#1a2128] rounded-lg border border-[#2d3748]"
+                    >
+                      <div className="flex-1">
+                        <div className="flex items-center gap-2 mb-1">
+                          <p className="text-white font-medium">{u.full_name}</p>
+                          {u.role === 'admin' && (
+                            <Badge className="bg-purple-500/20 text-purple-500 text-xs">
+                              Platform Admin
+                            </Badge>
+                          )}
+                        </div>
+                        <p className="text-sm text-gray-400">{u.email}</p>
                       </div>
-                      <p className="text-sm text-gray-400">{u.email}</p>
-                    </div>
 
-                    <div className="flex items-center gap-3">
-                      <Badge className={getRoleColor(getUserRole(u))}>
-                        {getRoleDisplayName(getUserRole(u))}
-                      </Badge>
+                      <div className="flex items-center gap-3">
+                        <Badge className={getRoleColor(roleName)}>
+                          {getRoleDisplayName(roleName)}
+                        </Badge>
 
-                      <select
-                        value={u.permissions_role || 'standard_user'}
-                        onChange={(e) => updateUserRoleMutation.mutate({
-                          userId: u.id,
-                          newRole: e.target.value
-                        })}
-                        disabled={updateUserRoleMutation.isPending}
-                        className="px-3 py-1.5 bg-[#151b23] border border-[#2d3748] rounded text-sm text-white focus:outline-none focus:ring-2 focus:ring-emerald-500"
-                      >
-                        <option value="admin">Administrator</option>
-                        <option value="property_manager">Property Manager</option>
-                        <option value="inspector">Inspector</option>
-                        <option value="contractor_admin">Contractor Admin</option>
-                        <option value="contractor">Contractor</option>
-                        <option value="standard_user">Standard User</option>
-                      </select>
+                        <select
+                          value={u.permissions_role || 'standard_user'}
+                          onChange={(e) => updateUserRoleMutation.mutate({
+                            userId: u.id,
+                            newRole: e.target.value
+                          })}
+                          disabled={updateUserRoleMutation.isPending}
+                          className="px-3 py-1.5 bg-[#151b23] border border-[#2d3748] rounded text-sm text-white focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                        >
+                          <option value="admin">Administrator</option>
+                          <option value="property_manager">Property Manager</option>
+                          <option value="inspector">Inspector</option>
+                          <option value="contractor_admin">Contractor Admin</option>
+                          <option value="contractor">Contractor</option>
+                          <option value="standard_user">Standard User</option>
+                        </select>
+                      </div>
                     </div>
-                  </div>
-                ))}
+                  );
+                })}
               </div>
             )}
           </CardContent>
