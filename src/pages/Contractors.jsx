@@ -2,9 +2,9 @@ import React, { useState, useEffect } from 'react';
 import { useAuth } from '@/contexts/AuthContext';
 import { data as dataClient } from '@/api/dataClient';
 import { useQuery } from '@tanstack/react-query';
-import { canManageStaff } from '../components/utils/permissions';
+import { canManageStaff, isAdmin } from '@/components/utils/permissions';
 import { Link } from 'react-router-dom';
-import { createPageUrl } from '../utils';
+import { createPageUrl } from '@/utils';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -26,8 +26,8 @@ import {
   Edit
 } from 'lucide-react';
 import { format, differenceInDays } from 'date-fns';
-import ContractorFormDialog from '../components/contractors/ContractorFormDialog';
-import ContractorDetailsDialog from '../components/contractors/ContractorDetailsDialog';
+import ContractorFormDialog from '@/components/contractors/ContractorFormDialog';
+import ContractorDetailsDialog from '@/components/contractors/ContractorDetailsDialog';
 
 export default function Contractors() {
   const { user } = useAuth();
@@ -79,7 +79,7 @@ export default function Contractors() {
     const responseTimes = contractorQuotes
       .filter(q => q.submitted_date && q.created_date)
       .map(q => differenceInDays(new Date(q.submitted_date), new Date(q.created_date)));
-    
+
     const avgResponseTime = responseTimes.length > 0
       ? Math.round(responseTimes.reduce((a, b) => a + b, 0) / responseTimes.length)
       : null;
@@ -90,7 +90,7 @@ export default function Contractors() {
       : null;
 
     // Active work orders
-    const activeWorkOrders = contractorWorkOrders.filter(wo => 
+    const activeWorkOrders = contractorWorkOrders.filter(wo =>
       ['approved', 'scheduled', 'in_progress'].includes(wo.status)
     ).length;
 
@@ -118,13 +118,13 @@ export default function Contractors() {
   };
 
   const filteredContractors = contractors.filter(contractor => {
-    const matchesSearch = 
+    const matchesSearch =
       contractor.staff_name?.toLowerCase().includes(searchTerm.toLowerCase()) ||
       contractor.email?.toLowerCase().includes(searchTerm.toLowerCase()) ||
       contractor.contractor_specializations?.some(s => s.toLowerCase().includes(searchTerm.toLowerCase()));
-    
+
     const matchesStatus = statusFilter === 'all' || contractor.status === statusFilter;
-    
+
     return matchesSearch && matchesStatus;
   });
 
@@ -152,7 +152,7 @@ export default function Contractors() {
 
   const expiringCerts = getExpiringCertifications();
 
-  if (user?.user_metadata?.role !== 'admin') {
+  if (!isAdmin(user)) {
     return (
       <div className="min-h-screen bg-[#0a0e14] flex items-center justify-center p-4">
         <Card className="bg-[#151b23] border-[#2d3748]">
@@ -218,7 +218,7 @@ export default function Contractors() {
                 <span className="text-xs text-gray-400">Active Jobs</span>
               </div>
               <p className="text-2xl font-bold text-white">
-                {workOrders.filter(wo => 
+                {workOrders.filter(wo =>
                   ['approved', 'scheduled', 'in_progress'].includes(wo.status) &&
                   wo.assigned_contractor_id
                 ).length}
@@ -255,8 +255,8 @@ export default function Contractors() {
                       <p className="text-xs text-gray-400">{cert.certification}</p>
                     </div>
                     <Badge className={
-                      cert.daysUntil <= 30 
-                        ? 'bg-red-500/20 text-red-500' 
+                      cert.daysUntil <= 30
+                        ? 'bg-red-500/20 text-red-500'
                         : 'bg-orange-500/20 text-orange-500'
                     }>
                       {cert.daysUntil === 0 ? 'Today' : `${cert.daysUntil} days`}
@@ -317,7 +317,7 @@ export default function Contractors() {
           <div className="space-y-3">
             {filteredContractors.map(contractor => {
               const metrics = getContractorMetrics(contractor.id);
-              
+
               return (
                 <Card key={contractor.id} className="bg-[#151b23] border-[#2d3748] hover:border-emerald-500/30 transition-all">
                   <CardContent className="p-6">
@@ -329,8 +329,8 @@ export default function Contractors() {
                             <div className="flex items-center gap-2 mb-1">
                               <h3 className="text-lg font-semibold text-white">{contractor.staff_name}</h3>
                               <Badge className={
-                                contractor.status === 'active' 
-                                  ? 'bg-green-500/20 text-green-500' 
+                                contractor.status === 'active'
+                                  ? 'bg-green-500/20 text-green-500'
                                   : 'bg-gray-500/20 text-gray-500'
                               }>
                                 {contractor.status}

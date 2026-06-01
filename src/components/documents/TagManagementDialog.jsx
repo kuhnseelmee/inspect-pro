@@ -17,7 +17,7 @@ import {
   TrendingUp
 } from 'lucide-react';
 import { toast } from 'sonner';
-import MobileDialog from '../mobile/MobileDialog';
+import MobileDialog from '@/components/mobile/MobileDialog';
 
 export default function TagManagementDialog({ isOpen, onClose }) {
   const queryClient = useQueryClient();

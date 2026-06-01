@@ -3,7 +3,7 @@ import { data as dataClient } from '@/api/dataClient';
 import { useQuery } from '@tanstack/react-query';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '@/contexts/AuthContext';
-import { createPageUrl } from '../utils';
+import { createPageUrl } from '@/utils';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -26,9 +26,9 @@ import {
   Mail
 } from 'lucide-react';
 import { format, differenceInDays } from 'date-fns';
-import { hasPermission } from '../components/utils/permissions';
-import DocumentList from '../components/documents/DocumentList';
-import LeaseFormDialog from '../components/leases/LeaseFormDialog';
+import { hasPermission } from '@/components/utils/permissions';
+import DocumentList from '@/components/documents/DocumentList';
+import LeaseFormDialog from '@/components/leases/LeaseFormDialog';
 
 export default function LeaseDetails() {
   const navigate = useNavigate();

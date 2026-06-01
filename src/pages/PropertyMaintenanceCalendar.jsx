@@ -22,10 +22,10 @@ import {
 } from 'lucide-react';
 import { format } from 'date-fns';
 import { toast } from 'sonner';
-import MaintenanceEventDialog from '../components/maintenance/MaintenanceEventDialog';
-import ReminderSetupDialog from '../components/maintenance/ReminderSetupDialog';
-import MobileSelect from '../components/mobile/MobileSelect';
-import MaintenanceCalendarView from '../components/maintenance/MaintenanceCalendarView';
+import MaintenanceEventDialog from '@/components/maintenance/MaintenanceEventDialog';
+import ReminderSetupDialog from '@/components/maintenance/ReminderSetupDialog';
+import MobileSelect from '@/components/mobile/MobileSelect';
+import MaintenanceCalendarView from '@/components/maintenance/MaintenanceCalendarView';
 
 export default function PropertyMaintenanceCalendar() {
   const { user } = useAuth();
@@ -43,46 +43,53 @@ export default function PropertyMaintenanceCalendar() {
   const queryClient = useQueryClient();
 
   const { data: properties = [] } = useQuery({
-    queryKey: ['properties'],
+    queryKey: ['properties', 'calendar'],
     queryFn: () => dataClient.entities.Property.list(),
+    staleTime: 5 * 60 * 1000, // 5 minutes
     initialData: [],
   });
 
   const { data: inspections = [] } = useQuery({
-    queryKey: ['inspections'],
+    queryKey: ['inspections', 'calendar'],
     queryFn: () => dataClient.entities.Inspection.list('-scheduled_date'),
+    staleTime: 5 * 60 * 1000,
     initialData: [],
   });
 
   const { data: workOrders = [] } = useQuery({
-    queryKey: ['work-orders'],
+    queryKey: ['work-orders', 'calendar'],
     queryFn: () => dataClient.entities.WorkOrder.list('-scheduled_date'),
+    staleTime: 5 * 60 * 1000,
     initialData: [],
   });
 
   const { data: maintenanceLogs = [] } = useQuery({
-    queryKey: ['maintenance-logs'],
+    queryKey: ['maintenance-logs', 'calendar'],
     queryFn: () => dataClient.entities.ProviderMaintenanceLog.list('-date_of_action'),
+    staleTime: 5 * 60 * 1000,
     initialData: [],
     enabled: filters.showHistorical,
   });
 
   const { data: repairLogs = [] } = useQuery({
-    queryKey: ['repair-logs'],
+    queryKey: ['repair-logs', 'calendar'],
     queryFn: () => dataClient.entities.LessorRepairRegister.list('-date_reported'),
+    staleTime: 5 * 60 * 1000,
     initialData: [],
     enabled: filters.showHistorical,
   });
 
   const { data: staff = [] } = useQuery({
-    queryKey: ['staff'],
+    queryKey: ['staff', 'calendar'],
     queryFn: () => dataClient.entities.Staff.list(),
+    staleTime: 5 * 60 * 1000,
     initialData: [],
   });
 
   const { data: entryNotices = [] } = useQuery({
-    queryKey: ['entry-notices-calendar'],
+    queryKey: ['entry-notices', 'calendar'],
     queryFn: () => dataClient.entities.EntryNotice.list('-entry_datetime_utc'),
+    staleTime: 5 * 60 * 1000,
     initialData: [],
   });
 
@@ -188,9 +195,9 @@ export default function PropertyMaintenanceCalendar() {
       }
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['inspections'] });
-      queryClient.invalidateQueries({ queryKey: ['work-orders'] });
-      queryClient.invalidateQueries({ queryKey: ['entry-notices-calendar'] });
+      queryClient.invalidateQueries({ queryKey: ['inspections', 'calendar'] });
+      queryClient.invalidateQueries({ queryKey: ['work-orders', 'calendar'] });
+      queryClient.invalidateQueries({ queryKey: ['entry-notices', 'calendar'] });
       toast.success('Status updated successfully');
     },
     onError: (error) => {

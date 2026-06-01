@@ -1,7 +1,7 @@
 """Pydantic models for API requests and responses"""
 
 from pydantic import BaseModel, Field
-from typing import Optional, List
+from typing import Optional, List, Dict, Any
 
 
 class AnalyzeInspectionFindingRequest(BaseModel):
@@ -77,9 +77,18 @@ class ExtractWorkOrderFromDocumentResponse(BaseModel):
     contractor_name: str
     scheduled_date: str
     extracted_items: List[str]
+    extracted_data: Optional[Dict[str, Any]] = None # Added for generic extraction
     confidence: float = Field(
         description="Confidence score 0-1",
         ge=0.0,
         le=1.0
     )
     processing_time_ms: Optional[float] = None
+
+class KnowledgeHealthCheckResponse(BaseModel):
+    """Response model for knowledge source health check scan"""
+    total_scanned: int
+    healthy: int
+    at_risk: int
+    critical: int
+    updates: List[Dict[str, Any]]

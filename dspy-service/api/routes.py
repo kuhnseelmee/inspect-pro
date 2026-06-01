@@ -21,7 +21,8 @@ from api.models import (
     AnalyzeInspectionFindingRequest,
     AnalyzeInspectionFindingResponse,
     ExtractWorkOrderFromDocumentRequest,
-    ExtractWorkOrderFromDocumentResponse
+    ExtractWorkOrderFromDocumentResponse,
+    KnowledgeHealthCheckResponse
 )
 
 logger = logging.getLogger(__name__)
@@ -550,20 +551,69 @@ async def extract_work_order(request: ExtractWorkOrderFromDocumentRequest):
         )
 
 
-# Placeholder for future endpoints
-@router.post(
-    "/query-documents",
-    status_code=status.HTTP_501_NOT_IMPLEMENTED,
-    summary="RAG Query System (Coming Soon)",
-    description="Query documents using retrieval-augmented generation"
-)
-async def query_documents():
-    """
-    Answer queries using RAG over document corpus.
 
-    Status: Under development
+@router.post(
+    "/knowledge/scan-health",
+    response_model=KnowledgeHealthCheckResponse,
+    status_code=status.HTTP_200_OK,
+    summary="Scan Knowledge Sources Health",
+    description="Triggers a health check on all active knowledge sources"
+)
+async def scan_knowledge_health():
     """
-    raise HTTPException(
-        status_code=status.HTTP_501_NOT_IMPLEMENTED,
-        detail="RAG query system is under development"
-    )
+    Scans all knowledge sources for health issues (missing embeddings, staleness).
+    """
+    from modules.health_monitor import KnowledgeHealthMonitor
+    
+    try:
+        monitor = KnowledgeHealthMonitor()
+        results = monitor.scan_knowledge_sources()
+        return KnowledgeHealthCheckResponse(**results)
+    except Exception as e:
+        logger.error(f"Health scan failed: {str(e)}", exc_info=True)
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail=f"Health scan failed: {str(e)}"
+        )
+
+
+@router.post(
+    "/knowledge/proactive-search",
+    status_code=status.HTTP_200_OK,
+    summary="Run Proactive Search Automation",
+    description="Analyzes QA sessions and triggers proactive search tasks for content gaps"
+)
+async def run_proactive_search(source_id: Optional[str] = None):
+    """
+    Runs proactive search automation.
+    If source_id is provided, runs for that source.
+    Otherwise, runs for all active sources.
+    """
+    from modules.proactive_search import ProactiveSearchAutomation
+    from utils.supabase_client import get_supabase_client
+    
+    try:
+        automation = ProactiveSearchAutomation()
+        supabase = get_supabase_client()
+        
+        sources_to_process = []
+        if source_id:
+            sources_to_process = [{"id": source_id}]
+        else:
+            # Fetch all active sources
+            res = supabase.table("knowledge_sources").select("id").eq("is_active", True).execute()
+            sources_to_process = res.data
+            
+        results = []
+        for source in sources_to_process:
+            automation.run_proactive_search(source["id"])
+            results.append(source["id"])
+            
+        return {"status": "success", "processed_sources": results}
+        
+    except Exception as e:
+        logger.error(f"Proactive search failed: {str(e)}", exc_info=True)
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail=f"Proactive search failed: {str(e)}"
+        )

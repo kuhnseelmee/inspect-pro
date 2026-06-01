@@ -6,10 +6,10 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
-import { canManageTemplates, isAdmin } from '../components/utils/permissions';
-import { 
-  ClipboardList, 
-  Plus, 
+import { canManageTemplates, isAdmin } from '@/components/utils/permissions';
+import {
+  ClipboardList,
+  Plus,
   Search,
   Pencil,
   Trash2,
@@ -17,8 +17,8 @@ import {
   History
 } from 'lucide-react';
 import { toast } from 'sonner';
-import TemplateFormDialog from '../components/templates/TemplateFormDialog';
-import TemplateVersionHistory from '../components/templates/TemplateVersionHistory';
+import TemplateFormDialog from '@/components/templates/TemplateFormDialog';
+import TemplateVersionHistory from '@/components/templates/TemplateVersionHistory';
 
 export default function Templates() {
   const [searchTerm, setSearchTerm] = useState('');
@@ -85,9 +85,9 @@ export default function Templates() {
           <div>
             <h1 className="text-3xl md:text-4xl font-bold text-white mb-2">Inspection Templates</h1>
             <p className="text-gray-400">Create and manage inspection checklists</p>
-            </div>
-            {user?.user_metadata?.role === 'admin' && (
-            <Button 
+          </div>
+          {isAdmin(user) && (
+            <Button
               onClick={() => {
                 setSelectedTemplate(null);
                 setIsDialogOpen(true);
@@ -97,7 +97,7 @@ export default function Templates() {
               <Plus className="w-4 h-4 mr-2" />
               Create Template
             </Button>
-            )}
+          )}
         </div>
 
         {/* Search */}
@@ -131,13 +131,13 @@ export default function Templates() {
                 {searchTerm ? 'No templates found' : 'No templates yet'}
               </h3>
               <p className="text-gray-400 mb-6">
-                {searchTerm 
+                {searchTerm
                   ? 'Try adjusting your search terms'
                   : 'Create your first inspection template to get started'
                 }
               </p>
               {!searchTerm && (
-                <Button 
+                <Button
                   onClick={() => setIsDialogOpen(true)}
                   className="bg-emerald-500 hover:bg-emerald-600"
                 >
@@ -150,8 +150,8 @@ export default function Templates() {
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
             {filteredTemplates.map((template) => (
-              <Card 
-                key={template.id} 
+              <Card
+                key={template.id}
                 className="bg-[#151b23] border-[#2d3748] hover:border-emerald-500/30 transition-all"
               >
                 <CardContent className="p-6 space-y-4">
@@ -185,10 +185,10 @@ export default function Templates() {
                     )}
                   </div>
 
-            {isAdmin(user) && (
+                  {isAdmin(user) && (
                     <div className="flex gap-2 pt-2">
-                      <Button 
-                        variant="outline" 
+                      <Button
+                        variant="outline"
                         size="sm"
                         onClick={() => {
                           setSelectedTemplate(template);
@@ -199,16 +199,16 @@ export default function Templates() {
                         <Pencil className="w-4 h-4 mr-2" />
                         Edit
                       </Button>
-                      <Button 
-                        variant="outline" 
+                      <Button
+                        variant="outline"
                         size="sm"
                         onClick={() => setVersionHistoryTemplate(template.id)}
                         className="border-[#2d3748] text-gray-300 hover:bg-purple-500/10 hover:text-purple-500 hover:border-purple-500/30"
                       >
                         <History className="w-4 h-4" />
                       </Button>
-                      <Button 
-                        variant="outline" 
+                      <Button
+                        variant="outline"
                         size="sm"
                         onClick={() => {
                           if (confirm('Are you sure you want to delete this template?')) {

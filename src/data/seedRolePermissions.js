@@ -1,0 +1,158 @@
+/**
+ * Seed data for role permissions
+ * Maps roles to their allowed resources and actions
+ * Based on Permission_export and AppRolePermission_export CSV files
+ *
+ * Format: Each permission specifies a role_key, resource, action, and allowed flag
+ */
+
+export const SEED_ROLE_PERMISSIONS = [
+  // Administrator - Full access to all resources
+  { role_key: "admin", resource: "participants", action: "create", allowed: true },
+  { role_key: "admin", resource: "participants", action: "read", allowed: true },
+  { role_key: "admin", resource: "participants", action: "update", allowed: true },
+  { role_key: "admin", resource: "participants", action: "delete", allowed: true },
+  { role_key: "admin", resource: "staff", action: "create", allowed: true },
+  { role_key: "admin", resource: "staff", action: "read", allowed: true },
+  { role_key: "admin", resource: "staff", action: "update", allowed: true },
+  { role_key: "admin", resource: "staff", action: "delete", allowed: true },
+  { role_key: "admin", resource: "properties", action: "create", allowed: true },
+  { role_key: "admin", resource: "properties", action: "read", allowed: true },
+  { role_key: "admin", resource: "properties", action: "update", allowed: true },
+  { role_key: "admin", resource: "properties", action: "delete", allowed: true },
+  { role_key: "admin", resource: "work_orders", action: "create", allowed: true },
+  { role_key: "admin", resource: "work_orders", action: "read", allowed: true },
+  { role_key: "admin", resource: "work_orders", action: "update", allowed: true },
+  { role_key: "admin", resource: "work_orders", action: "delete", allowed: true },
+  { role_key: "admin", resource: "documents", action: "upload", allowed: true },
+  { role_key: "admin", resource: "documents", action: "read", allowed: true },
+  { role_key: "admin", resource: "documents", action: "delete", allowed: true },
+  { role_key: "admin", resource: "roles", action: "manage", allowed: true },
+  { role_key: "admin", resource: "users", action: "manage", allowed: true },
+  { role_key: "admin", resource: "audit_log", action: "read", allowed: true },
+  { role_key: "admin", resource: "integrations", action: "manage", allowed: true },
+  { role_key: "admin", resource: "system", action: "configure", allowed: true },
+
+  // Support Worker - Limited access focused on participant care
+  { role_key: "support_worker", resource: "participants", action: "read", allowed: true },
+  { role_key: "support_worker", resource: "participants", action: "update", allowed: true },
+  { role_key: "support_worker", resource: "documents", action: "upload", allowed: true },
+  { role_key: "support_worker", resource: "documents", action: "read", allowed: true },
+  { role_key: "support_worker", resource: "shift_notes", action: "create", allowed: true },
+  { role_key: "support_worker", resource: "shift_notes", action: "read", allowed: true },
+  { role_key: "support_worker", resource: "timesheets", action: "create", allowed: true },
+  { role_key: "support_worker", resource: "timesheets", action: "read", allowed: true },
+  { role_key: "support_worker", resource: "roster", action: "read", allowed: true },
+  { role_key: "support_worker", resource: "notifications", action: "read", allowed: true },
+
+  // Case Manager - Participant management and coordination
+  { role_key: "case_manager", resource: "participants", action: "create", allowed: true },
+  { role_key: "case_manager", resource: "participants", action: "read", allowed: true },
+  { role_key: "case_manager", resource: "participants", action: "update", allowed: true },
+  { role_key: "case_manager", resource: "care_plans", action: "create", allowed: true },
+  { role_key: "case_manager", resource: "care_plans", action: "read", allowed: true },
+  { role_key: "case_manager", resource: "care_plans", action: "update", allowed: true },
+  { role_key: "case_manager", resource: "service_agreements", action: "create", allowed: true },
+  { role_key: "case_manager", resource: "service_agreements", action: "read", allowed: true },
+  { role_key: "case_manager", resource: "service_agreements", action: "update", allowed: true },
+  { role_key: "case_manager", resource: "documents", action: "upload", allowed: true },
+  { role_key: "case_manager", resource: "documents", action: "read", allowed: true },
+  { role_key: "case_manager", resource: "shift_notes", action: "read", allowed: true },
+  { role_key: "case_manager", resource: "staff", action: "read", allowed: true },
+  { role_key: "case_manager", resource: "roster", action: "read", allowed: true },
+  { role_key: "case_manager", resource: "notifications", action: "read", allowed: true },
+
+  // Property Manager - Property and facility management
+  { role_key: "property_manager", resource: "properties", action: "create", allowed: true },
+  { role_key: "property_manager", resource: "properties", action: "read", allowed: true },
+  { role_key: "property_manager", resource: "properties", action: "update", allowed: true },
+  { role_key: "property_manager", resource: "properties", action: "delete", allowed: true },
+  { role_key: "property_manager", resource: "work_orders", action: "create", allowed: true },
+  { role_key: "property_manager", resource: "work_orders", action: "read", allowed: true },
+  { role_key: "property_manager", resource: "work_orders", action: "update", allowed: true },
+  { role_key: "property_manager", resource: "work_orders", action: "assign", allowed: true },
+  { role_key: "property_manager", resource: "inspections", action: "create", allowed: true },
+  { role_key: "property_manager", resource: "inspections", action: "read", allowed: true },
+  { role_key: "property_manager", resource: "inspections", action: "update", allowed: true },
+  { role_key: "property_manager", resource: "leases", action: "create", allowed: true },
+  { role_key: "property_manager", resource: "leases", action: "read", allowed: true },
+  { role_key: "property_manager", resource: "leases", action: "update", allowed: true },
+  { role_key: "property_manager", resource: "contractors", action: "read", allowed: true },
+  { role_key: "property_manager", resource: "contractors", action: "manage", allowed: true },
+  { role_key: "property_manager", resource: "documents", action: "upload", allowed: true },
+  { role_key: "property_manager", resource: "documents", action: "read", allowed: true },
+  { role_key: "property_manager", resource: "notifications", action: "read", allowed: true },
+
+  // Contractor - Limited access to assigned work
+  { role_key: "contractor", resource: "work_orders", action: "read", allowed: true },
+  { role_key: "contractor", resource: "work_orders", action: "update", allowed: true },
+  { role_key: "contractor", resource: "documents", action: "upload", allowed: true },
+  { role_key: "contractor", resource: "documents", action: "read", allowed: true },
+  { role_key: "contractor", resource: "properties", action: "read", allowed: true },
+  { role_key: "contractor", resource: "quotes", action: "create", allowed: true },
+  { role_key: "contractor", resource: "quotes", action: "read", allowed: true },
+  { role_key: "contractor", resource: "notifications", action: "read", allowed: true },
+
+  // Team Leader - Team management and oversight
+  { role_key: "team_leader", resource: "participants", action: "read", allowed: true },
+  { role_key: "team_leader", resource: "participants", action: "update", allowed: true },
+  { role_key: "team_leader", resource: "staff", action: "read", allowed: true },
+  { role_key: "team_leader", resource: "staff", action: "manage", allowed: true },
+  { role_key: "team_leader", resource: "roster", action: "create", allowed: true },
+  { role_key: "team_leader", resource: "roster", action: "read", allowed: true },
+  { role_key: "team_leader", resource: "roster", action: "update", allowed: true },
+  { role_key: "team_leader", resource: "shift_notes", action: "read", allowed: true },
+  { role_key: "team_leader", resource: "shift_notes", action: "review", allowed: true },
+  { role_key: "team_leader", resource: "timesheets", action: "read", allowed: true },
+  { role_key: "team_leader", resource: "timesheets", action: "approve", allowed: true },
+  { role_key: "team_leader", resource: "documents", action: "upload", allowed: true },
+  { role_key: "team_leader", resource: "documents", action: "read", allowed: true },
+  { role_key: "team_leader", resource: "notifications", action: "read", allowed: true },
+
+  // Support Coordinator - Service coordination and planning
+  { role_key: "support_coordinator", resource: "participants", action: "read", allowed: true },
+  { role_key: "support_coordinator", resource: "participants", action: "update", allowed: true },
+  { role_key: "support_coordinator", resource: "care_plans", action: "create", allowed: true },
+  { role_key: "support_coordinator", resource: "care_plans", action: "read", allowed: true },
+  { role_key: "support_coordinator", resource: "care_plans", action: "update", allowed: true },
+  { role_key: "support_coordinator", resource: "service_agreements", action: "create", allowed: true },
+  { role_key: "support_coordinator", resource: "service_agreements", action: "read", allowed: true },
+  { role_key: "support_coordinator", resource: "service_agreements", action: "update", allowed: true },
+  { role_key: "support_coordinator", resource: "documents", action: "upload", allowed: true },
+  { role_key: "support_coordinator", resource: "documents", action: "read", allowed: true },
+  { role_key: "support_coordinator", resource: "staff", action: "read", allowed: true },
+  { role_key: "support_coordinator", resource: "roster", action: "read", allowed: true },
+  { role_key: "support_coordinator", resource: "notifications", action: "read", allowed: true },
+
+  // Compliance Officer - Compliance and audit management
+  { role_key: "compliance_officer", resource: "audit_log", action: "read", allowed: true },
+  { role_key: "compliance_officer", resource: "compliance", action: "manage", allowed: true },
+  { role_key: "compliance_officer", resource: "credentials", action: "read", allowed: true },
+  { role_key: "compliance_officer", resource: "credentials", action: "manage", allowed: true },
+  { role_key: "compliance_officer", resource: "inspections", action: "create", allowed: true },
+  { role_key: "compliance_officer", resource: "inspections", action: "read", allowed: true },
+  { role_key: "compliance_officer", resource: "inspections", action: "update", allowed: true },
+  { role_key: "compliance_officer", resource: "documents", action: "read", allowed: true },
+  { role_key: "compliance_officer", resource: "staff", action: "read", allowed: true },
+  { role_key: "compliance_officer", resource: "participants", action: "read", allowed: true },
+  { role_key: "compliance_officer", resource: "notifications", action: "read", allowed: true },
+
+  // Accounts - Financial operations
+  { role_key: "accounts", resource: "payments", action: "create", allowed: true },
+  { role_key: "accounts", resource: "payments", action: "read", allowed: true },
+  { role_key: "accounts", resource: "payments", action: "update", allowed: true },
+  { role_key: "accounts", resource: "invoices", action: "create", allowed: true },
+  { role_key: "accounts", resource: "invoices", action: "read", allowed: true },
+  { role_key: "accounts", resource: "invoices", action: "update", allowed: true },
+  { role_key: "accounts", resource: "ledger", action: "read", allowed: true },
+  { role_key: "accounts", resource: "ledger", action: "manage", allowed: true },
+  { role_key: "accounts", resource: "participants", action: "read", allowed: true },
+  { role_key: "accounts", resource: "integrations", action: "use", allowed: true },
+  { role_key: "accounts", resource: "documents", action: "read", allowed: true },
+  { role_key: "accounts", resource: "notifications", action: "read", allowed: true },
+
+  // Basic User - Minimal access
+  { role_key: "basic_users", resource: "notifications", action: "read", allowed: true },
+  { role_key: "basic_users", resource: "profile", action: "read", allowed: true },
+  { role_key: "basic_users", resource: "profile", action: "update", allowed: true }
+];

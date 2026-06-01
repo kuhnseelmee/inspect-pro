@@ -3,7 +3,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { data as dataClient } from '@/api/dataClient';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Card, CardContent } from '@/components/ui/card';
-import { isContractor, isAdmin } from '../components/utils/permissions';
+import { isContractor, isAdmin } from '@/components/utils/permissions';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
@@ -30,10 +30,10 @@ import {
 } from 'lucide-react';
 import { format } from 'date-fns';
 import { Link } from 'react-router-dom';
-import { createPageUrl } from '../utils';
-import WorkOrderFormDialog from '../components/workorders/WorkOrderFormDialog';
-import MobileListWrapper from '../components/mobile/MobileListWrapper';
-import { useMobileDetect } from '../components/mobile/useMobileDetect';
+import { createPageUrl } from '@/utils';
+import WorkOrderFormDialog from '@/components/workorders/WorkOrderFormDialog';
+import MobileListWrapper from '@/components/mobile/MobileListWrapper';
+import { useMobileDetect } from '@/components/mobile/useMobileDetect';
 
 export default function WorkOrders() {
   const { user } = useAuth();

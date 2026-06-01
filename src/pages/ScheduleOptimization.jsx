@@ -2,11 +2,12 @@ import React, { useState } from 'react';
 import { data as dataClient } from '@/api/dataClient';
 import { useQuery } from '@tanstack/react-query';
 import { useAuth } from '@/contexts/AuthContext';
+import { isAdmin } from '@/components/utils/permissions';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { TrendingUp, Sparkles, Building2, AlertTriangle } from 'lucide-react';
-import ScheduleOptimizer from '../components/ai/ScheduleOptimizer';
+import ScheduleOptimizer from '@/components/ai/ScheduleOptimizer';
 
 export default function ScheduleOptimization() {
   const { user } = useAuth();
@@ -26,7 +27,7 @@ export default function ScheduleOptimization() {
     );
   };
 
-  if (user?.user_metadata?.role !== 'admin') {
+  if (!isAdmin(user)) {
     return (
       <div className="min-h-screen bg-[#0a0e14] p-4 md:p-8 flex items-center justify-center">
         <Card className="bg-[#151b23] border-[#2d3748] max-w-md">

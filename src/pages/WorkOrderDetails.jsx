@@ -3,8 +3,8 @@ import { useAuth } from '@/contexts/AuthContext';
 import { data as dataClient } from '@/api/dataClient';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Link, useNavigate } from 'react-router-dom';
-import { createPageUrl } from '../utils';
-import { isContractor, isAdmin } from '../components/utils/permissions';
+import { createPageUrl } from '@/utils';
+import { isContractor, isAdmin } from '@/components/utils/permissions';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -35,13 +35,13 @@ import {
 } from 'lucide-react';
 import { format } from 'date-fns';
 import { toast } from 'sonner';
-import RequestQuotesDialog from '../components/workorders/RequestQuotesDialog';
-import QuoteCard from '../components/workorders/QuoteCard';
-import WorkOrderFormDialog from '../components/workorders/WorkOrderFormDialog';
-import WorkOrderNotes from '../components/workorders/WorkOrderNotes';
-import WorkOrderTimeline from '../components/workorders/WorkOrderTimeline';
-import DocumentList from '../components/documents/DocumentList';
-import WorkOrderReviewDialog from '../components/workorders/WorkOrderReviewDialog';
+import RequestQuotesDialog from '@/components/workorders/RequestQuotesDialog';
+import QuoteCard from '@/components/workorders/QuoteCard';
+import WorkOrderFormDialog from '@/components/workorders/WorkOrderFormDialog';
+import WorkOrderNotes from '@/components/workorders/WorkOrderNotes';
+import WorkOrderTimeline from '@/components/workorders/WorkOrderTimeline';
+import DocumentList from '@/components/documents/DocumentList';
+import WorkOrderReviewDialog from '@/components/workorders/WorkOrderReviewDialog';
 
 export default function WorkOrderDetails() {
   const urlParams = new URLSearchParams(window.location.search);

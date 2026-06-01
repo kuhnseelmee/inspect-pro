@@ -1,5 +1,6 @@
 import React from 'react';
 import { useAuth } from '@/contexts/AuthContext';
+import { isAdmin } from '@/components/utils/permissions';
 import BulkUploadJobMonitor from '@/components/admin/BulkUploadJobMonitor';
 import { Activity } from 'lucide-react';
 
@@ -17,7 +18,7 @@ export default function BulkUploadMonitoring() {
     );
   }
 
-  if (user?.user_metadata?.role !== 'admin') {
+  if (!isAdmin(user)) {
     return (
       <div className="min-h-screen bg-[#0a0e14] flex items-center justify-center p-6">
         <div className="text-center">

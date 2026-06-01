@@ -29,7 +29,7 @@ export const DEFAULT_PERMISSIONS = {
     settings: { view: true, edit_automation: false, manage_roles: false }
   },
   inspector: {
-    properties: { view: true, create: false, edit: false, delete: false },
+    properties: { view: true, create: true, edit: true, delete: false },
     inspections: { view: true, create: false, edit: true, delete: false, perform: true },
     work_orders: { view: true, create: false, edit: false, delete: false, assign: false, approve: false },
     logs: { view: true, create: false, edit: false, delete: false },
@@ -198,14 +198,14 @@ export function getUserRole(user) {
  */
 export function hasPermission(user, resource, action, customPermissions = null) {
   if (!user) return false;
-  
+
   const userRole = getUserRole(user);
-  
+
   // Use custom permissions if provided, otherwise use defaults
   const permissions = customPermissions || DEFAULT_PERMISSIONS[userRole];
-  
+
   if (!permissions || !permissions[resource]) return false;
-  
+
   return permissions[resource][action] === true;
 }
 
@@ -312,12 +312,17 @@ export function canManageTemplates(user) {
   return hasPermission(user, 'templates', 'create') || hasPermission(user, 'templates', 'edit');
 }
 
-/**
- * Check if user is an admin (legacy support)
- */
 export function isAdmin(user) {
   if (!user) return false;
   return getUserRole(user) === 'admin';
+}
+
+/**
+ * Check if user is an inspector
+ */
+export function isInspector(user) {
+  if (!user) return false;
+  return getUserRole(user) === 'inspector';
 }
 
 /**

@@ -10,9 +10,9 @@ import { Switch } from '@/components/ui/switch';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
 import { X, Building2, MapPin, Wrench, Shield, Users, Zap } from 'lucide-react';
 import { toast } from 'sonner';
-import MobileDialog from '../mobile/MobileDialog';
-import { MobileInput } from '../mobile/MobileInput';
-import MobileSelect from '../mobile/MobileSelect';
+import MobileDialog from '@/components/mobile/MobileDialog';
+import { MobileInput } from '@/components/mobile/MobileInput';
+import MobileSelect from '@/components/mobile/MobileSelect';
 
 export default function PropertyFormDialog({ isOpen, onClose, property }) {
   const queryClient = useQueryClient();

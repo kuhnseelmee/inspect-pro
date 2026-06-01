@@ -18,8 +18,8 @@ import {
   FileText
 } from 'lucide-react';
 import { toast } from 'sonner';
-import ReminderConfigEditor from '../components/maintenance/ReminderConfigEditor';
-import { hasPermission } from '../components/utils/permissions';
+import ReminderConfigEditor from '@/components/maintenance/ReminderConfigEditor';
+import { hasPermission } from '@/components/utils/permissions';
 
 export default function MaintenanceSettings() {
   const { user } = useAuth();

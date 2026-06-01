@@ -14,7 +14,7 @@ import {
   MessageSquare
 } from 'lucide-react';
 import { toast } from 'sonner';
-import MobileDialog from '../mobile/MobileDialog';
+import MobileDialog from '@/components/mobile/MobileDialog';
 
 export default function BulkActionsToolbar({ 
   selectedDocs, 

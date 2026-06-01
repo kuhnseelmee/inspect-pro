@@ -3,7 +3,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { data as dataClient } from '@/api/dataClient';
 import { useQuery } from '@tanstack/react-query';
 import { Link } from 'react-router-dom';
-import { createPageUrl } from '../utils';
+import { createPageUrl } from '@/utils';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -28,9 +28,9 @@ import {
 import { format, isAfter, isBefore } from 'date-fns';
 import { MapContainer, TileLayer, Marker, Popup } from 'react-leaflet';
 import 'leaflet/dist/leaflet.css';
-import DocumentList from '../components/documents/DocumentList';
-import EntryNoticeList from '../components/legal/EntryNoticeList';
-import EntryNoticeUploadDialog from '../components/legal/EntryNoticeUploadDialog';
+import DocumentList from '@/components/documents/DocumentList';
+import EntryNoticeList from '@/components/legal/EntryNoticeList';
+import EntryNoticeUploadDialog from '@/components/legal/EntryNoticeUploadDialog';
 
 export default function PropertyDashboard() {
   const urlParams = new URLSearchParams(window.location.search);

@@ -16,7 +16,7 @@ import {
   Activity
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
-import { createPageUrl } from '../../utils';
+import { createPageUrl } from '@/utils';
 
 export default function DocumentInsights() {
   const { data: insights, isLoading, error } = useQuery({

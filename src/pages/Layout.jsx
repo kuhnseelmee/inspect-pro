@@ -3,11 +3,11 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
 import { useAuth } from '@/contexts/AuthContext';
-import { 
-  LayoutDashboard, 
-  Building2, 
-  ClipboardList, 
-  FileCheck2, 
+import {
+  LayoutDashboard,
+  Building2,
+  ClipboardList,
+  FileCheck2,
   Settings,
   LogOut,
   Menu,
@@ -47,6 +47,8 @@ import OfflineIndicator from '@/components/offline/OfflineIndicator';
 import { PWAInstallPrompt } from '@/components/offline/PWAInstaller';
 import NotificationBell from '@/components/notifications/NotificationBell';
 import BottomNavigation from '@/components/mobile/BottomNavigation';
+import { isAdmin, isInspector } from '@/components/utils/permissions';
+import { getAuthUserRole } from '@/utils/authUser';
 
 export default function Layout({ children, currentPageName }) {
   const { user, loading, signOut } = useAuth();
@@ -63,13 +65,9 @@ export default function Layout({ children, currentPageName }) {
 
   // Dynamic navigation based on user role
   const getNavigation = () => {
-    // For Supabase, user metadata is in user_metadata
-    const metadata = user?.user_metadata || {};
-    const userRole = metadata.permissions_role || metadata.role || user?.role || 'basic';
-    
-    const accountType = metadata.account_type || user?.account_type;
-    
-    if (metadata.role === 'admin' || userRole === 'admin') {
+    const userRole = getAuthUserRole(user);
+
+    if (isAdmin(user)) {
       return {
         single: [
           { name: 'Dashboard', icon: Home, page: 'Dashboard' }
@@ -438,7 +436,7 @@ export default function Layout({ children, currentPageName }) {
           }
         ]
       };
-    } else if (accountType === 'inspector' || userRole === 'inspector') {
+    } else if (isInspector(user)) {
       return {
         single: [
           { name: 'Dashboard', icon: Home, page: 'Dashboard' }
@@ -464,7 +462,7 @@ export default function Layout({ children, currentPageName }) {
           }
         ]
       };
-    } else if (accountType === 'contractor' || userRole === 'contractor') {
+    } else if (userRole === 'contractor') {
       return {
         single: [
           { name: 'My Jobs', icon: Wrench, page: 'ContractorPortal' },
@@ -572,11 +570,10 @@ export default function Layout({ children, currentPageName }) {
                 <Link
                   key={item.name}
                   to={createPageUrl(item.page)}
-                  className={`flex items-center gap-3 px-3 py-2.5 text-sm font-medium rounded-lg transition-all ${
-                    isActive
-                      ? 'bg-emerald-500/20 text-emerald-400 shadow-sm border border-emerald-500/30'
-                      : 'text-gray-300 hover:text-white hover:bg-[#1a2128]'
-                  }`}
+                  className={`flex items-center gap-3 px-3 py-2.5 text-sm font-medium rounded-lg transition-all ${isActive
+                    ? 'bg-emerald-500/20 text-emerald-400 shadow-sm border border-emerald-500/30'
+                    : 'text-gray-300 hover:text-white hover:bg-[#1a2128]'
+                    }`}
                 >
                   <item.icon className="w-5 h-5" />
                   {item.name}
@@ -610,11 +607,10 @@ export default function Layout({ children, currentPageName }) {
                         <Link
                           key={item.name}
                           to={createPageUrl(item.page)}
-                          className={`flex items-center gap-2 px-3 py-2 text-xs font-medium rounded-lg transition-all ${
-                            isActive
-                              ? 'bg-emerald-500/20 text-emerald-400 border-l-2 border-emerald-500'
-                              : 'text-gray-400 hover:text-white hover:bg-[#1a2128] border-l-2 border-transparent'
-                          }`}
+                          className={`flex items-center gap-2 px-3 py-2 text-xs font-medium rounded-lg transition-all ${isActive
+                            ? 'bg-emerald-500/20 text-emerald-400 border-l-2 border-emerald-500'
+                            : 'text-gray-400 hover:text-white hover:bg-[#1a2128] border-l-2 border-transparent'
+                            }`}
                         >
                           <item.icon className="w-4 h-4" />
                           {item.name}
@@ -637,7 +633,7 @@ export default function Layout({ children, currentPageName }) {
                 </div>
                 <div className="flex-1 min-w-0">
                   <p className="text-sm font-medium truncate">{user.user_metadata?.full_name || user.email}</p>
-                  <p className="text-xs text-gray-500 truncate">{user.user_metadata?.role || 'User'}</p>
+                  <p className="text-xs text-gray-500 truncate">{getAuthUserRole(user) || 'User'}</p>
                 </div>
                 <NotificationBell user={user} />
               </div>
@@ -668,11 +664,10 @@ export default function Layout({ children, currentPageName }) {
                     key={item.name}
                     to={createPageUrl(item.page)}
                     onClick={() => setMobileMenuOpen(false)}
-                    className={`flex items-center gap-3 px-3 py-2.5 text-sm font-medium rounded-lg transition-all ${
-                      isActive
-                        ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30'
-                        : 'text-gray-300 hover:text-white hover:bg-[#1a2128]'
-                    }`}
+                    className={`flex items-center gap-3 px-3 py-2.5 text-sm font-medium rounded-lg transition-all ${isActive
+                      ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30'
+                      : 'text-gray-300 hover:text-white hover:bg-[#1a2128]'
+                      }`}
                   >
                     <item.icon className="w-5 h-5" />
                     {item.name}
@@ -707,11 +702,10 @@ export default function Layout({ children, currentPageName }) {
                             key={item.name}
                             to={createPageUrl(item.page)}
                             onClick={() => setMobileMenuOpen(false)}
-                            className={`flex items-center gap-2 px-3 py-2 text-xs font-medium rounded-lg transition-all ${
-                              isActive
-                                ? 'bg-emerald-500/20 text-emerald-400 border-l-2 border-emerald-500'
-                                : 'text-gray-400 hover:text-white hover:bg-[#1a2128] border-l-2 border-transparent'
-                            }`}
+                            className={`flex items-center gap-2 px-3 py-2 text-xs font-medium rounded-lg transition-all ${isActive
+                              ? 'bg-emerald-500/20 text-emerald-400 border-l-2 border-emerald-500'
+                              : 'text-gray-400 hover:text-white hover:bg-[#1a2128] border-l-2 border-transparent'
+                              }`}
                           >
                             <item.icon className="w-4 h-4" />
                             {item.name}
@@ -761,9 +755,9 @@ export default function Layout({ children, currentPageName }) {
 
       {/* Bottom Navigation - Mobile Only */}
       {user && (
-        <BottomNavigation 
-          user={user} 
-          onMenuClick={() => setMobileMenuOpen(!mobileMenuOpen)} 
+        <BottomNavigation
+          user={user}
+          onMenuClick={() => setMobileMenuOpen(!mobileMenuOpen)}
         />
       )}
 

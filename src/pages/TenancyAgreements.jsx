@@ -2,17 +2,18 @@ import React, { useState } from 'react';
 import { data as dataClient } from '@/api/dataClient';
 import { useQuery } from '@tanstack/react-query';
 import { useAuth } from '@/contexts/AuthContext';
+import { isAdmin } from '@/components/utils/permissions';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent } from '@/components/ui/card';
-import { 
-  FileText, 
-  Upload, 
-  Search, 
-  Filter, 
-  Eye, 
-  CheckCircle2, 
+import {
+  FileText,
+  Upload,
+  Search,
+  Filter,
+  Eye,
+  CheckCircle2,
   AlertTriangle,
   Clock,
   Home,
@@ -82,16 +83,16 @@ export default function TenancyAgreements() {
         <div className="mb-8">
           <div className="flex items-center justify-between mb-2">
             <h1 className="text-3xl font-bold text-white">Form 18a - Tenancy Agreements</h1>
-            {user?.user_metadata?.role === 'admin' && (
+            {isAdmin(user) && (
               <div className="flex gap-2">
-                <Button 
+                <Button
                   onClick={() => setShowUploadDialog(true)}
                   className="bg-purple-500 hover:bg-purple-600 text-white"
                 >
                   <Upload className="w-4 h-4 mr-2" />
                   Upload Form 18a
                 </Button>
-                <Button 
+                <Button
                   onClick={() => setShowBulkUploadDialog(true)}
                   variant="outline"
                   className="border-blue-500/30 text-blue-400 hover:bg-blue-500/10"
@@ -267,9 +268,9 @@ export default function TenancyAgreements() {
 
       <Form18aUploadDialog isOpen={showUploadDialog} onClose={() => setShowUploadDialog(false)} />
       <BulkForm18aUploadDialog isOpen={showBulkUploadDialog} onClose={() => setShowBulkUploadDialog(false)} />
-      <Form18aReviewDialog 
-        isOpen={!!selectedAgreement} 
-        onClose={() => setSelectedAgreement(null)} 
+      <Form18aReviewDialog
+        isOpen={!!selectedAgreement}
+        onClose={() => setSelectedAgreement(null)}
         agreement={selectedAgreement}
       />
     </div>

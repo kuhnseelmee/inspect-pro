@@ -2,11 +2,12 @@ import React from 'react';
 import { data as dataClient } from '@/api/dataClient';
 import { useQuery } from '@tanstack/react-query';
 import { useAuth } from '@/contexts/AuthContext';
+import { isAdmin } from '@/components/utils/permissions';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Alert, AlertDescription } from '@/components/ui/alert';
-import { 
+import {
   Activity,
   CheckCircle2,
   XCircle,
@@ -19,7 +20,7 @@ import {
 } from 'lucide-react';
 import { format } from 'date-fns';
 import { Link } from 'react-router-dom';
-import { createPageUrl } from '../utils';
+import { createPageUrl } from '@/utils';
 
 export default function MaintenanceMonitoring() {
   const { user } = useAuth();
@@ -51,7 +52,7 @@ export default function MaintenanceMonitoring() {
   // Calculate statistics
   const last24Hours = new Date(Date.now() - 24 * 60 * 60 * 1000);
   const recentLogs = executionLogs.filter(log => new Date(log.execution_time) >= last24Hours);
-  const successRate = recentLogs.length > 0 
+  const successRate = recentLogs.length > 0
     ? Math.round((recentLogs.filter(l => l.status === 'success').length / recentLogs.length) * 100)
     : 0;
 
@@ -59,7 +60,7 @@ export default function MaintenanceMonitoring() {
     ? Math.round(recentLogs.reduce((sum, log) => sum + (log.execution_duration_ms || 0), 0) / recentLogs.length)
     : 0;
 
-  if (user?.user_metadata?.role !== 'admin') {
+  if (!isAdmin(user)) {
     return (
       <div className="min-h-screen bg-[#0a0e14] flex items-center justify-center p-4">
         <Card className="bg-[#151b23] border-[#2d3748]">
@@ -102,11 +103,11 @@ export default function MaintenanceMonitoring() {
         {/* Health Status Alert */}
         {healthStatus && (
           <Alert className={
-            healthStatus.status === 'healthy' 
+            healthStatus.status === 'healthy'
               ? 'bg-green-500/10 border-green-500/30'
               : healthStatus.status === 'degraded'
-              ? 'bg-amber-500/10 border-amber-500/30'
-              : 'bg-red-500/10 border-red-500/30'
+                ? 'bg-amber-500/10 border-amber-500/30'
+                : 'bg-red-500/10 border-red-500/30'
           }>
             <AlertDescription className="flex items-start gap-3">
               {healthStatus.status === 'healthy' ? (
@@ -228,9 +229,9 @@ export default function MaintenanceMonitoring() {
                         <div>
                           <span className="text-gray-500">Upcoming:</span>
                           <span className="text-blue-400 ml-2">
-                            {(notificationLogs[0].summary.upcoming_7_days || 0) + 
-                             (notificationLogs[0].summary.upcoming_3_days || 0) + 
-                             (notificationLogs[0].summary.upcoming_1_day || 0)}
+                            {(notificationLogs[0].summary.upcoming_7_days || 0) +
+                              (notificationLogs[0].summary.upcoming_3_days || 0) +
+                              (notificationLogs[0].summary.upcoming_1_day || 0)}
                           </span>
                         </div>
                       </div>

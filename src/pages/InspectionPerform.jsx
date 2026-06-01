@@ -23,12 +23,12 @@ import {
 } from 'lucide-react';
 import { format } from 'date-fns';
 import { toast } from 'sonner';
-import { offlineStorage } from '../components/offline/offlineStorage';
-import { createPageUrl } from '../utils';
-import EnhancedAIAnalysis from '../components/inspections/EnhancedAIAnalysis';
-import VoiceNoteRecorder from '../components/inspections/VoiceNoteRecorder';
-import PhotoComparisonOverlay from '../components/inspections/PhotoComparisonOverlay';
-import AIInspectionAssistant from '../components/inspections/AIInspectionAssistant';
+import { offlineStorage } from '@/components/offline/offlineStorage';
+import { createPageUrl } from '@/utils';
+import EnhancedAIAnalysis from '@/components/inspections/EnhancedAIAnalysis';
+import VoiceNoteRecorder from '@/components/inspections/VoiceNoteRecorder';
+import PhotoComparisonOverlay from '@/components/inspections/PhotoComparisonOverlay';
+import AIInspectionAssistant from '@/components/inspections/AIInspectionAssistant';
 
 export default function InspectionPerform() {
   const urlParams = new URLSearchParams(window.location.search);

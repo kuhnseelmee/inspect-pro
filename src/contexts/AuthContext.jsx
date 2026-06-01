@@ -44,11 +44,6 @@ export function AuthProvider({ children }) {
       } else {
         // Clear org context on logout
         setCurrentOrgId(null);
-        try {
-          await dataClient.functions.invoke('clearOrgContext');
-        } catch (error) {
-          console.warn('Failed to clear org context:', error);
-        }
       }
 
       setLoading(false);
@@ -59,20 +54,38 @@ export function AuthProvider({ children }) {
 
   const setUserOrgContext = useCallback(async (userId) => {
     try {
-      // Get user's org_id from profile
-      const { data: profile } = await supabase
+      // Get user's org_id from profile with timeout protection
+      const profilePromise = supabase
         .from('profiles')
         .select('org_id')
         .eq('id', userId)
-        .single();
+        .maybeSingle();
+
+      const timeoutPromise = new Promise((_, reject) => 
+        setTimeout(() => reject(new Error('Profile lookup timeout')), 5000)
+      );
+
+      const { data: profile, error: profileError } = await Promise.race([
+        profilePromise,
+        timeoutPromise
+      ]);
+
+      if (profileError) {
+        console.warn('Profile lookup error:', profileError);
+        return;
+      }
 
       if (profile?.org_id) {
-        // Set org context in both database session and client state
+        // Set org context in client state only
+        // Database RLS will handle org filtering automatically
         setCurrentOrgId(profile.org_id);
-        await dataClient.functions.invoke('setOrgContext', { org_id: profile.org_id });
+        console.log('✅ Org context set:', profile.org_id);
+      } else {
+        console.warn('No org_id found in profile for user:', userId);
       }
     } catch (error) {
-      console.warn('Failed to get user profile for org context:', error);
+      console.warn('Failed to get user profile for org context (non-critical):', error.message);
+      // Don't block login if org context fails
     }
   }, []);
 

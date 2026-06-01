@@ -1,1 +1,3 @@
-Failed to create template: Could not find the 'version_notes' column of 'inspection_templates' in the schema cache
+chunk-IQUCUE6R.js?v=be94249f:21609 Download the React DevTools for a better development experience: https://reactjs.org/link/react-devtools
+index.jsx:74 Uncaught ReferenceError: ABTestDashboard is not defined
+    at index.jsx:74:5

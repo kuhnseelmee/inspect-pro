@@ -3,7 +3,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { data as dataClient } from '@/api/dataClient';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Link } from 'react-router-dom';
-import { createPageUrl } from '../utils';
+import { createPageUrl } from '@/utils';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -21,12 +21,12 @@ import {
   Plus
 } from 'lucide-react';
 import { format } from 'date-fns';
-import AIReportGenerator from '../components/inspections/AIReportGenerator';
-import InspectionHistory from '../components/inspections/InspectionHistory';
-import InspectionComparison from '../components/inspections/InspectionComparison';
-import InspectionCustomNotes from '../components/inspections/InspectionCustomNotes';
-import PDFGenerator from '../components/inspections/PDFGenerator';
-import DocumentList from '../components/documents/DocumentList';
+import AIReportGenerator from '@/components/inspections/AIReportGenerator';
+import InspectionHistory from '@/components/inspections/InspectionHistory';
+import InspectionComparison from '@/components/inspections/InspectionComparison';
+import InspectionCustomNotes from '@/components/inspections/InspectionCustomNotes';
+import PDFGenerator from '@/components/inspections/PDFGenerator';
+import DocumentList from '@/components/documents/DocumentList';
 import { toast } from 'sonner';
 
 export default function InspectionReport() {

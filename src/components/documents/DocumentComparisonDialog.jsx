@@ -16,7 +16,7 @@ import {
 } from 'lucide-react';
 import { toast } from 'sonner';
 import { format } from 'date-fns';
-import MobileDialog from '../mobile/MobileDialog';
+import MobileDialog from '@/components/mobile/MobileDialog';
 
 export default function DocumentComparisonDialog({ isOpen, onClose, currentDocument, previousDocument }) {
   const [comparison, setComparison] = useState(null);

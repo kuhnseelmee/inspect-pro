@@ -4,17 +4,18 @@ import { useQuery } from '@tanstack/react-query';
 import { useAuth } from '@/contexts/AuthContext';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Link } from 'react-router-dom';
-import { createPageUrl } from '../utils';
-import { 
-  Wrench, 
-  Clock, 
-  CheckCircle2, 
+import { createPageUrl } from '@/utils';
+import {
+  Wrench,
+  Clock,
+  CheckCircle2,
   AlertTriangle,
   TrendingUp,
   DollarSign,
   Users
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { isAdmin, isInspector } from '@/components/utils/permissions';
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, PieChart, Pie, Cell } from 'recharts';
 import { differenceInDays, isAfter, isBefore, startOfDay, format } from 'date-fns';
 
@@ -27,7 +28,7 @@ export default function WorkOrderDashboard() {
     initialData: [],
   });
 
-  const canViewDashboard = user?.user_metadata?.role === 'admin' || user?.user_metadata?.account_type === 'inspector';
+  const canViewDashboard = isAdmin(user) || isInspector(user);
 
   if (loading || !canViewDashboard) {
     return (
@@ -46,7 +47,7 @@ export default function WorkOrderDashboard() {
   }
 
   // Calculate metrics
-  const totalOpen = workOrders.filter(w => 
+  const totalOpen = workOrders.filter(w =>
     ['draft', 'pending_quotes', 'quotes_received', 'approved', 'scheduled', 'in_progress'].includes(w.status)
   ).length;
 
@@ -61,7 +62,7 @@ export default function WorkOrderDashboard() {
     cancelled: workOrders.filter(w => w.status === 'cancelled').length,
   };
 
-  const criticalHighPriority = workOrders.filter(w => 
+  const criticalHighPriority = workOrders.filter(w =>
     (w.priority === 'critical' || w.priority === 'high') && w.status !== 'completed'
   ).length;
 
@@ -87,10 +88,10 @@ export default function WorkOrderDashboard() {
   const completedOrders = workOrders.filter(w => w.status === 'completed' && w.actual_completion && w.created_date);
   const avgTimeToComplete = completedOrders.length > 0
     ? Math.round(
-        completedOrders.reduce((sum, wo) => {
-          return sum + differenceInDays(new Date(wo.actual_completion), new Date(wo.created_date));
-        }, 0) / completedOrders.length
-      )
+      completedOrders.reduce((sum, wo) => {
+        return sum + differenceInDays(new Date(wo.actual_completion), new Date(wo.created_date));
+      }, 0) / completedOrders.length
+    )
     : 0;
 
   // Total estimated vs actual costs
@@ -258,7 +259,7 @@ export default function WorkOrderDashboard() {
                   <CartesianGrid strokeDasharray="3 3" stroke="#2d3748" />
                   <XAxis dataKey="name" stroke="#9ca3af" />
                   <YAxis stroke="#9ca3af" />
-                  <Tooltip 
+                  <Tooltip
                     contentStyle={{ backgroundColor: '#151b23', border: '1px solid #2d3748' }}
                     labelStyle={{ color: '#fff' }}
                   />
@@ -289,7 +290,7 @@ export default function WorkOrderDashboard() {
                       <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
                     ))}
                   </Pie>
-                  <Tooltip 
+                  <Tooltip
                     contentStyle={{ backgroundColor: '#151b23', border: '1px solid #2d3748' }}
                     labelStyle={{ color: '#fff' }}
                   />

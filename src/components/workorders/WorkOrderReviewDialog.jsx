@@ -4,8 +4,8 @@ import { toast } from 'sonner';
 import { useAuth } from '@/contexts/AuthContext';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
-import MobileDialog from '../mobile/MobileDialog';
-import { MobileTextarea } from '../mobile/MobileInput';
+import MobileDialog from '@/components/mobile/MobileDialog';
+import { MobileTextarea } from '@/components/mobile/MobileInput';
 import { Star, CheckCircle2, XCircle } from 'lucide-react';
 import { data as dataClient } from '@/api/dataClient';
 

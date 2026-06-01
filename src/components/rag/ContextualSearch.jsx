@@ -20,7 +20,7 @@ import {
 } from 'lucide-react';
 import { toast } from 'sonner';
 import { Link } from 'react-router-dom';
-import { createPageUrl } from '../../utils';
+import { createPageUrl } from '@/utils';
 import ReactMarkdown from 'react-markdown';
 
 export default function ContextualSearch({ knowledgeSourceId = null }) {

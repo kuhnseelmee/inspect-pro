@@ -8,8 +8,8 @@ import { Label } from '@/components/ui/label';
 import { User, Building2, Bell, Shield } from 'lucide-react';
 import { toast } from 'sonner';
 import { getAuthAccountType, getAuthUserRole } from '@/utils/authUser';
-import CacheManager from '../components/offline/CacheManager';
-import NotificationSettings from '../components/settings/NotificationSettings';
+import CacheManager from '@/components/offline/CacheManager';
+import NotificationSettings from '@/components/settings/NotificationSettings';
 
 export default function Settings() {
   const { user, updateProfile } = useAuth();

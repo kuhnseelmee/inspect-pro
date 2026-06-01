@@ -1,14 +1,15 @@
 import React from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useAuth } from '@/contexts/AuthContext';
+import { isAdmin } from '@/components/utils/permissions';
 import { data as dataClient } from '@/api/dataClient';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { 
-  Loader2, 
-  CheckCircle2, 
-  AlertCircle, 
+import {
+  Loader2,
+  CheckCircle2,
+  AlertCircle,
   Clock,
   FileText,
   RefreshCw,
@@ -35,7 +36,16 @@ export default function RAGProcessingQueue() {
       const { data: result } = await dataClient.functions.invoke('invokeRAG', {
         action: 'ingest',
         document_id: documentId,
-        file_url: doc.file_url
+        file_url: doc.file_url,
+        file_name: doc.file_name,
+        document_meta: {
+          title: doc.title,
+          document_type: doc.document_type,
+          uploaded_by: doc.uploaded_by,
+          created_date: doc.created_date || doc.uploaded_at,
+          related_entity_type: doc.related_entity_type,
+          related_entity_id: doc.related_entity_id,
+        },
       });
       return result;
     },
@@ -56,7 +66,16 @@ export default function RAGProcessingQueue() {
           return dataClient.functions.invoke('invokeRAG', {
             action: 'ingest',
             document_id: id,
-            file_url: doc.file_url
+            file_url: doc.file_url,
+            file_name: doc.file_name,
+            document_meta: {
+              title: doc.title,
+              document_type: doc.document_type,
+              uploaded_by: doc.uploaded_by,
+              created_date: doc.created_date || doc.uploaded_at,
+              related_entity_type: doc.related_entity_type,
+              related_entity_id: doc.related_entity_id,
+            },
           });
         })
       );
@@ -80,7 +99,7 @@ export default function RAGProcessingQueue() {
     );
   }
 
-  if (!user || user.user_metadata?.role !== 'admin') {
+  if (!isAdmin(user)) {
     return (
       <div className="min-h-screen bg-[#0a0e14] p-8 flex items-center justify-center">
         <Card className="bg-[#151b23] border-[#2d3748]">

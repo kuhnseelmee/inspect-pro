@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import SemanticSearch from '../components/rag/SemanticSearch';
-import ContextualSearch from '../components/rag/ContextualSearch';
+import SemanticSearch from '@/components/rag/SemanticSearch';
+import ContextualSearch from '@/components/rag/ContextualSearch';
 import { Search, MessageSquare } from 'lucide-react';
 
 export default function SemanticSearchPage() {

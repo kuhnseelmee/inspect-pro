@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { useAuth } from '@/contexts/AuthContext';
+import { isAdmin } from '@/components/utils/permissions';
 import { data as dataClient } from '@/api/dataClient';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -95,7 +96,7 @@ export default function TemplateManagementHub() {
 
   const filteredTemplates = templates.filter(template => {
     const matchesSearch = template.name?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                         template.description?.toLowerCase().includes(searchTerm.toLowerCase());
+      template.description?.toLowerCase().includes(searchTerm.toLowerCase());
     const matchesType = typeFilter === 'all' || template.template_type === typeFilter;
     const matchesStatus = statusFilter === 'all' || template.status === statusFilter;
     return matchesSearch && matchesType && matchesStatus;
@@ -118,7 +119,7 @@ export default function TemplateManagementHub() {
     archived: 'bg-amber-500/20 text-amber-400'
   };
 
-  if (user?.user_metadata?.role !== 'admin') {
+  if (!isAdmin(user)) {
     return (
       <div className="min-h-screen bg-[#0a0e14] p-4 md:p-8">
         <div className="max-w-7xl mx-auto">

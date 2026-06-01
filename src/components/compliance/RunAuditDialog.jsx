@@ -7,7 +7,7 @@ import { Label } from '@/components/ui/label';
 import { Badge } from '@/components/ui/badge';
 import { Play, FileText } from 'lucide-react';
 import { toast } from 'sonner';
-import MobileDialog from '../mobile/MobileDialog';
+import MobileDialog from '@/components/mobile/MobileDialog';
 
 export default function RunAuditDialog({ isOpen, onClose, checklists }) {
   const [auditName, setAuditName] = useState('');

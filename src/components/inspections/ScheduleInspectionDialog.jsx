@@ -4,10 +4,10 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Button } from '@/components/ui/button';
 import { toast } from 'sonner';
 import { format } from 'date-fns';
-import MobileDialog from '../mobile/MobileDialog';
+import MobileDialog from '@/components/mobile/MobileDialog';
 import TemplateAISuggestion from './TemplateAISuggestion';
-import MobileSelect from '../mobile/MobileSelect';
-import { MobileDateTimePicker } from '../mobile/MobileDateTimePicker';
+import MobileSelect from '@/components/mobile/MobileSelect';
+import { MobileDateTimePicker } from '@/components/mobile/MobileDateTimePicker';
 
 export default function ScheduleInspectionDialog({ isOpen, onClose, inspection = null }) {
   const queryClient = useQueryClient();

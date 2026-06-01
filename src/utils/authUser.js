@@ -13,7 +13,7 @@ export function getAuthUserRole(user) {
   const metadata = getAuthMetadata(user);
   const role = metadata.role || user?.role;
 
-  if (role === 'admin') return 'admin';
+  if (role === 'admin' || role === 'super_admin') return 'admin';
 
   const permissionsRole = metadata.permissions_role || user?.permissions_role;
   if (permissionsRole) return permissionsRole;

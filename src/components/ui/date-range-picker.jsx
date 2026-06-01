@@ -6,7 +6,7 @@ import isSameOrAfter from 'dayjs/plugin/isSameOrAfter';
 import weekday from 'dayjs/plugin/weekday';
 import { Button } from '@/components/ui/button';
 import { Calendar, ChevronLeft, ChevronRight, X } from 'lucide-react';
-import MobileDialog from '../mobile/MobileDialog';
+import MobileDialog from '@/components/mobile/MobileDialog';
 
 dayjs.extend(isBetween);
 dayjs.extend(isSameOrBefore);

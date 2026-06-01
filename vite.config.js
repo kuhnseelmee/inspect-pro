@@ -22,4 +22,26 @@ export default defineConfig({
       },
     },
   },
+  build: {
+    rollupOptions: {
+      output: {
+        manualChunks: {
+          // Vendor chunks for better caching
+          'react-vendor': ['react', 'react-dom', 'react-router-dom'],
+          'query-vendor': ['@tanstack/react-query'],
+          'ui-vendor': ['lucide-react', '@radix-ui/react-dialog', '@radix-ui/react-dropdown-menu', '@radix-ui/react-select'],
+          'chart-vendor': ['recharts'],
+          'calendar-vendor': ['react-big-calendar', 'date-fns'],
+          'form-vendor': ['react-hook-form', '@hookform/resolvers', 'zod'],
+          'pdf-vendor': ['jspdf', 'html2canvas'],
+        },
+      },
+    },
+    chunkSizeWarningLimit: 600, // Increase slightly for large vendor bundles
+  },
+  test: {
+    globals: true,
+    environment: 'jsdom',
+    setupFiles: ['./src/test/setup.js'],
+  },
 }) 

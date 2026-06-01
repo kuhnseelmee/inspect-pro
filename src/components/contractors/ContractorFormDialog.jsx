@@ -8,9 +8,9 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { toast } from 'sonner';
 import { Loader2, Plus, X, Upload, Shield } from 'lucide-react';
-import MobileDialog from '../mobile/MobileDialog';
-import MobileSelect from '../mobile/MobileSelect';
-import { MobileDatePicker } from '../mobile/MobileDateTimePicker';
+import MobileDialog from '@/components/mobile/MobileDialog';
+import MobileSelect from '@/components/mobile/MobileSelect';
+import { MobileDatePicker } from '@/components/mobile/MobileDateTimePicker';
 
 const SPECIALIZATIONS = [
   'plumbing', 'electrical', 'hvac', 'structural', 'painting', 

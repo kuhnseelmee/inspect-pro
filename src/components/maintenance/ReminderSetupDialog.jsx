@@ -4,8 +4,8 @@ import { toast } from 'sonner';
 import { useAuth } from '@/contexts/AuthContext';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import MobileDialog from '../mobile/MobileDialog';
-import MobileSelect from '../mobile/MobileSelect';
+import MobileDialog from '@/components/mobile/MobileDialog';
+import MobileSelect from '@/components/mobile/MobileSelect';
 import { Bell, Check } from 'lucide-react';
 import { data as dataClient } from '@/api/dataClient';
 

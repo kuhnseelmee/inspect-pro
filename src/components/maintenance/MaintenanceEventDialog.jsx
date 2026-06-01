@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { createPageUrl } from '../../utils';
+import { createPageUrl } from '@/utils';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { 
@@ -17,7 +17,7 @@ import {
   FileText
 } from 'lucide-react';
 import { format } from 'date-fns';
-import MobileDialog from '../mobile/MobileDialog';
+import MobileDialog from '@/components/mobile/MobileDialog';
 
 export default function MaintenanceEventDialog({ isOpen, onClose, event, onSetReminder }) {
   if (!event) return null;

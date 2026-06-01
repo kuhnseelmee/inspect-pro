@@ -8,7 +8,7 @@ import { Badge } from '@/components/ui/badge';
 import { Card, CardContent } from '@/components/ui/card';
 import { Plus, Trash2, Save, X } from 'lucide-react';
 import { toast } from 'sonner';
-import MobileDialog from '../mobile/MobileDialog';
+import MobileDialog from '@/components/mobile/MobileDialog';
 
 export default function ComplianceChecklistManager({ isOpen, onClose }) {
   const [checklistName, setChecklistName] = useState('');

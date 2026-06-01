@@ -57,9 +57,9 @@ export const extractContractFields = (text, extractionRules) => {
       // Detect dangerous regex constructs that could cause ReDoS
       // Focus on patterns known to cause catastrophic backtracking
       const dangerousPatterns = [
-        /(\(\w*\*\w*\)|\(\w*\+\w*\))\w*[\*\+\?]/, // Nested quantifiers like (a*)* or (a+)+
-        /\([^\)]*\|[^\)]*\)\w*[\*\+\?]/, // Alternation followed by quantifiers like (a|b)*
-        /\([^\)]*\)\w*\{[^}]*\}/, // Groups followed by complex quantifiers
+        /(\(\w*\*\w*\)|\(\w*\+\w*\))\w*[*+?]/, // Nested quantifiers like (a*)* or (a+)+
+        /\([^)]*\|[^)]*\)\w*[*+?]/, // Alternation followed by quantifiers like (a|b)*
+        /\([^)]*\)\w*\{[^}]*\}/, // Groups followed by complex quantifiers
         /\[.*\]\w*\{[^}]*\}/, // Character classes followed by complex quantifiers
       ];
 

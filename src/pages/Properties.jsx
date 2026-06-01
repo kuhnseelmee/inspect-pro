@@ -2,9 +2,9 @@ import React, { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useAuth } from '@/contexts/AuthContext';
 import { data as dataClient } from '@/api/dataClient';
-import { isAdmin } from '@/components/utils/permissions';
+import { isAdmin, isInspector } from '@/components/utils/permissions';
 import { Link } from 'react-router-dom';
-import { createPageUrl } from '../utils';
+import { createPageUrl } from '@/utils';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -30,7 +30,7 @@ import {
   Zap,
   RefreshCw
 } from 'lucide-react';
-import PropertyFormDialog from '../components/properties/PropertyFormDialog';
+import PropertyFormDialog from '@/components/properties/PropertyFormDialog';
 
 export default function Properties() {
   const { user } = useAuth();
@@ -54,50 +54,50 @@ export default function Properties() {
   } = useQuery({
     queryKey: ['properties'],
     queryFn: () => dataClient.entities.Property.list('-created_date'),
-    enabled: isAdmin(user),
+    enabled: isAdmin(user) || isInspector(user),
   });
 
   const { data: leases = [] } = useQuery({
     queryKey: ['leases'],
     queryFn: () => dataClient.entities.Lease.list(),
     initialData: [],
-    enabled: isAdmin(user),
+    enabled: isAdmin(user) || isInspector(user),
   });
 
   const { data: tenancyAgreements = [] } = useQuery({
     queryKey: ['tenancy-agreements'],
     queryFn: () => dataClient.entities.GeneralTenancyAgreement.list(),
     initialData: [],
-    enabled: isAdmin(user),
+    enabled: isAdmin(user) || isInspector(user),
   });
 
   const getPropertyLeaseInfo = (propertyId) => {
-    const activeLease = leases.find(l => 
+    const activeLease = leases.find(l =>
       l.property_id === propertyId && l.status === 'active'
     );
-    const pendingAgreement = tenancyAgreements.find(a => 
+    const pendingAgreement = tenancyAgreements.find(a =>
       a.property_id === propertyId && (a.status === 'validated' || a.status === 'extracted')
     );
-    
+
     if (activeLease) {
-      const daysUntilExpiry = activeLease.lease_end_date 
+      const daysUntilExpiry = activeLease.lease_end_date
         ? Math.floor((new Date(activeLease.lease_end_date) - new Date()) / (1000 * 60 * 60 * 24))
         : null;
-      return { 
-        type: 'active_lease', 
-        lease: activeLease, 
+      return {
+        type: 'active_lease',
+        lease: activeLease,
         daysUntilExpiry,
         isExpiringSoon: daysUntilExpiry !== null && daysUntilExpiry <= 60 && daysUntilExpiry > 0
       };
     }
-    
+
     if (pendingAgreement) {
-      return { 
-        type: 'pending_agreement', 
-        agreement: pendingAgreement 
+      return {
+        type: 'pending_agreement',
+        agreement: pendingAgreement
       };
     }
-    
+
     return { type: 'none' };
   };
 
@@ -125,7 +125,7 @@ export default function Properties() {
     other: 'bg-slate-500/10 text-slate-500'
   };
 
-  if (!isAdmin(user)) {
+  if (!isAdmin(user) && !isInspector(user)) {
     return (
       <div className="min-h-screen bg-[#0a0e14] p-4 md:p-8">
         <div className="max-w-7xl mx-auto">
@@ -150,8 +150,8 @@ export default function Properties() {
             <h1 className="text-3xl md:text-4xl font-bold text-white mb-2">Properties</h1>
             <p className="text-gray-400">Manage your property portfolio</p>
           </div>
-          {user?.role === 'admin' && (
-            <Button 
+          {(isAdmin(user) || isInspector(user)) && (
+            <Button
               onClick={() => {
                 setSelectedProperty(null);
                 setIsDialogOpen(true);
@@ -215,13 +215,13 @@ export default function Properties() {
                 {searchTerm ? 'No properties found' : 'No properties yet'}
               </h3>
               <p className="text-gray-400 mb-6">
-                {searchTerm 
+                {searchTerm
                   ? 'Try adjusting your search terms'
                   : 'Get started by adding your first property'
                 }
               </p>
-               {!searchTerm && isAdmin(user) && (
-                <Button 
+              {!searchTerm && (isAdmin(user) || isInspector(user)) && (
+                <Button
                   onClick={() => setIsDialogOpen(true)}
                   className="bg-emerald-500 hover:bg-emerald-600"
                 >
@@ -235,10 +235,10 @@ export default function Properties() {
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
             {filteredProperties.map((property) => {
               const leaseInfo = getPropertyLeaseInfo(property.id);
-              
+
               return (
-                <Card 
-                  key={property.id} 
+                <Card
+                  key={property.id}
                   className="bg-[#151b23] border-[#2d3748] hover:border-emerald-500/30 transition-all group overflow-hidden"
                 >
                   <div className="relative h-48 bg-gradient-to-br from-emerald-500/20 to-blue-500/20 overflow-hidden">
@@ -400,18 +400,18 @@ export default function Properties() {
 
                     <div className="flex gap-2 pt-2">
                       <Link to={createPageUrl(`PropertyDashboard?id=${property.id}`)} className="flex-1">
-                        <Button 
-                          variant="outline" 
-                          size="sm" 
+                        <Button
+                          variant="outline"
+                          size="sm"
                           className="w-full border-[#2d3748] text-gray-300 hover:bg-emerald-500/10 hover:text-emerald-500 hover:border-emerald-500/30"
                         >
                           <Eye className="w-4 h-4 mr-2" />
                           Dashboard
                         </Button>
                       </Link>
-                      {isAdmin(user) && (
-                        <Button 
-                          variant="outline" 
+                      {(isAdmin(user) || isInspector(user)) && (
+                        <Button
+                          variant="outline"
                           size="sm"
                           onClick={() => {
                             setSelectedProperty(property);

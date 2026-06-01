@@ -10,6 +10,12 @@ import { Calendar as CalendarIcon, Clock } from 'lucide-react';
 export function MobileDatePicker({ label, value, onChange, className = "", required = false }) {
   const { isMobile } = useMobileDetect();
 
+  const handleChange = (e) => {
+    const newValue = e.target.value;
+    // Convert empty string to null for database compatibility
+    onChange(newValue === '' ? null : newValue);
+  };
+
   return (
     <div className={className}>
       {label && (
@@ -21,8 +27,8 @@ export function MobileDatePicker({ label, value, onChange, className = "", requi
         <CalendarIcon className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-gray-500 pointer-events-none" />
         <Input
           type="date"
-          value={value}
-          onChange={(e) => onChange(e.target.value)}
+          value={value || ''}
+          onChange={handleChange}
           required={required}
           className={`bg-[#1a2128] border-[#2d3748] text-white pl-10 ${isMobile ? 'h-12 text-base' : ''}`}
         />
@@ -33,6 +39,12 @@ export function MobileDatePicker({ label, value, onChange, className = "", requi
 
 export function MobileDateTimePicker({ label, value, onChange, className = "", required = false }) {
   const { isMobile } = useMobileDetect();
+
+  const handleChange = (e) => {
+    const newValue = e.target.value;
+    // Convert empty string to null for database compatibility
+    onChange(newValue === '' ? null : newValue);
+  };
 
   return (
     <div className={className}>
@@ -45,8 +57,8 @@ export function MobileDateTimePicker({ label, value, onChange, className = "", r
         <Clock className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-gray-500 pointer-events-none" />
         <Input
           type="datetime-local"
-          value={value}
-          onChange={(e) => onChange(e.target.value)}
+          value={value || ''}
+          onChange={handleChange}
           required={required}
           className={`bg-[#1a2128] border-[#2d3748] text-white pl-10 ${isMobile ? 'h-12 text-base' : ''}`}
         />
@@ -57,6 +69,12 @@ export function MobileDateTimePicker({ label, value, onChange, className = "", r
 
 export function MobileTimePicker({ label, value, onChange, className = "", required = false }) {
   const { isMobile } = useMobileDetect();
+
+  const handleChange = (e) => {
+    const newValue = e.target.value;
+    // Convert empty string to null for database compatibility
+    onChange(newValue === '' ? null : newValue);
+  };
 
   return (
     <div className={className}>
@@ -69,8 +87,8 @@ export function MobileTimePicker({ label, value, onChange, className = "", requi
         <Clock className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-gray-500 pointer-events-none" />
         <Input
           type="time"
-          value={value}
-          onChange={(e) => onChange(e.target.value)}
+          value={value || ''}
+          onChange={handleChange}
           required={required}
           className={`bg-[#1a2128] border-[#2d3748] text-white pl-10 ${isMobile ? 'h-12 text-base' : ''}`}
         />

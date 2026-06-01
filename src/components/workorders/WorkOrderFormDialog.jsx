@@ -9,7 +9,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Switch } from '@/components/ui/switch';
 import { toast } from 'sonner';
-import DocumentUploader from '../documents/DocumentUploader';
+import DocumentUploader from '@/components/documents/DocumentUploader';
 import NotificationProgressDialog from './NotificationProgressDialog';
 import { Paperclip } from 'lucide-react';
 

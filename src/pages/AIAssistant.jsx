@@ -8,8 +8,9 @@ import { Textarea } from '@/components/ui/textarea';
 import { Badge } from '@/components/ui/badge';
 import { Sparkles, Send, Loader2, AlertTriangle, TrendingUp, Zap, CheckCircle2, XCircle, FileText, Mail } from 'lucide-react';
 import { toast } from 'sonner';
-import SuggestionQueue from '../components/ai/SuggestionQueue';
-import MessageBubble from '../components/ai/MessageBubble';
+import SuggestionQueue from '@/components/ai/SuggestionQueue';
+import MessageBubble from '@/components/ai/MessageBubble';
+import { isAdmin } from '@/components/utils/permissions';
 
 export default function AIAssistant() {
   const { user, loading } = useAuth();
@@ -22,8 +23,8 @@ export default function AIAssistant() {
   useEffect(() => {
     if (!loading && user) {
       const userRole = user.user_metadata?.role || user.user_metadata?.permissions_role;
-      
-      if (userRole !== 'admin') {
+
+      if (!isAdmin(user)) {
         toast.error('AI Assistant is only available to administrators');
         return;
       }
@@ -89,7 +90,7 @@ export default function AIAssistant() {
 
     try {
       const conversation = await data.agents.getConversation(conversationId);
-      
+
       await data.agents.addMessage(conversation, {
         role: 'user',
         content: messageText
@@ -135,8 +136,8 @@ export default function AIAssistant() {
   }
 
   const userRole = user?.user_metadata?.role || user?.user_metadata?.permissions_role;
-  
-  if (userRole !== 'admin') {
+
+  if (!isAdmin(user)) {
     return (
       <div className="min-h-screen bg-[#0a0e14] p-4 md:p-8 flex items-center justify-center">
         <Card className="bg-[#151b23] border-[#2d3748] max-w-md">
@@ -224,7 +225,7 @@ export default function AIAssistant() {
                   <Badge className="bg-purple-500/20 text-purple-400 ml-2">Beta</Badge>
                 </CardTitle>
               </CardHeader>
-              
+
               {/* Messages */}
               <div className="flex-1 overflow-y-auto p-6 space-y-4">
                 {messages.length === 0 && (
@@ -278,11 +279,11 @@ export default function AIAssistant() {
                     </div>
                   </div>
                 )}
-                
+
                 {messages.map((message, index) => (
                   <MessageBubble key={index} message={message} />
                 ))}
-                
+
                 {isSending && (
                   <div className="flex justify-start">
                     <div className="bg-[#1a2128] rounded-2xl px-4 py-3 border border-[#2d3748]">
@@ -290,7 +291,7 @@ export default function AIAssistant() {
                     </div>
                   </div>
                 )}
-                
+
                 <div ref={messagesEndRef} />
               </div>
 

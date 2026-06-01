@@ -6,6 +6,8 @@ import {
   isEntityMapped,
 } from './modules/entities.js';
 
+import { agents } from './modules/agents.js';
+
 import {
   setCurrentOrgId,
   getCurrentOrgId,
@@ -37,6 +39,10 @@ export const data = {
    * @type {Proxy}
    */
   entities,
+  /**
+    * AI Agents interface for chat and automation.
+    */
+  agents,
   /**
    * Checks if an entity name is mapped to a database table.
    * @function
@@ -103,9 +109,11 @@ export const data = {
     },
   },
   integrations: new Proxy(
-    { Core: createIntegrationProxy('integrations.Core', {
-      UploadFile: async ({ file }) => uploadFileToSupabaseStorage({ file }),
-    }) },
+    {
+      Core: createIntegrationProxy('integrations.Core', {
+        UploadFile: async ({ file }) => uploadFileToSupabaseStorage({ file }),
+      })
+    },
     {
       get(target, prop) {
         if (prop in target) return target[prop];

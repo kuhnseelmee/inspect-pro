@@ -15,6 +15,10 @@ Copy `.env.example` to `.env` and set:
 - `SUPABASE_URL` (from `supabase start` output)
 - `SUPABASE_ANON_KEY` (from `supabase start` output)
 - Optional: `SUPABASE_STORAGE_BUCKET` (default `Documents`)
+- Optional: `VITE_USE_DSPY_SERVICE=true` to enable form extraction via DSPy
+- Optional: `DSPY_SERVICE_URL` (DSPy service base URL, e.g. `http://localhost:8000`)
+- Optional: `VITE_RAG_PROXY_URL` (RAG-Anything proxy base URL, e.g. `http://localhost:8001`)
+- Optional: `VITE_RAG_GLOBAL_INDEX_ID` (global index id, defaults to `global`)
 
 Notes:
 - The frontend supports both `SUPABASE_*` and legacy `VITE_SUPABASE_*` env vars.
@@ -88,3 +92,9 @@ Key functions are now implemented with local stubs (returning "not available loc
 ## What is not yet implemented
 
 Some advanced AI/ML features and integrations still return "not available locally yet" messages, but core CRUD operations work with Supabase.
+
+## RAG-Anything Local Proxy
+
+To enable document ingestion and Q&A using RAG-Anything locally, run the proxy in
+`rag-proxy/` and set `VITE_RAG_PROXY_URL` in your frontend `.env`. See
+`rag-proxy/README.md` for setup details.

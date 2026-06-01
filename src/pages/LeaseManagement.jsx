@@ -3,7 +3,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { data as dataClient } from '@/api/dataClient';
 import { useQuery } from '@tanstack/react-query';
 import { Link } from 'react-router-dom';
-import { createPageUrl } from '../utils';
+import { createPageUrl } from '@/utils';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -26,8 +26,8 @@ import {
   FileCheck
 } from 'lucide-react';
 import { format, differenceInDays } from 'date-fns';
-import { hasPermission } from '../components/utils/permissions';
-import LeaseFormDialog from '../components/leases/LeaseFormDialog';
+import { hasPermission } from '@/components/utils/permissions';
+import LeaseFormDialog from '@/components/leases/LeaseFormDialog';
 
 export default function LeaseManagement() {
   const { user } = useAuth();

@@ -19,13 +19,30 @@ export default function FormUploadDialog({ isOpen, onClose, templates }) {
       const uploadRes = await dataClient.integrations.Core.UploadFile({ file });
       const fileUrl = uploadRes.file_url;
 
-      // Extract form data
-      const extractRes = await dataClient.functions.invoke('extractFormData', {
+      const submission = await dataClient.entities.FormSubmission.create({
         template_id: templateId,
-        file_url: fileUrl
+        file_url: fileUrl,
+        file_name: file?.name ?? null,
+        file_size: file?.size ?? null,
+        submission_status: 'extracting'
       });
 
-      return extractRes.data;
+      try {
+        // Extract form data
+        const extractRes = await dataClient.functions.invoke('extractFormData', {
+          submission_id: submission.id,
+          template_id: templateId,
+          file_url: fileUrl
+        });
+
+        return extractRes.data;
+      } catch (error) {
+        await dataClient.entities.FormSubmission.update(submission.id, {
+          submission_status: 'failed',
+          processing_errors: [{ message: error.message, at: new Date().toISOString() }]
+        });
+        throw error;
+      }
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['form-submissions'] });

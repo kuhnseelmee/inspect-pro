@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { useAuth } from '@/contexts/AuthContext';
+import { isAdmin } from '@/components/utils/permissions';
 import { data as dataClient } from '@/api/dataClient';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -42,7 +43,7 @@ import {
 } from 'lucide-react';
 import { format, differenceInDays } from 'date-fns';
 import { toast } from 'sonner';
-import AIDocumentSuggestions from '../components/documents/AIDocumentSuggestions';
+import AIDocumentSuggestions from '@/components/documents/AIDocumentSuggestions';
 import { motion, AnimatePresence } from 'framer-motion';
 import DocumentUploadDialog from '@/components/documents/DocumentUploadDialog';
 import BulkDocumentUploadDialog from '@/components/documents/BulkDocumentUploadDialog';
@@ -171,17 +172,26 @@ export default function Documents() {
     mutationFn: async (docIds) => {
       const docs = documents.filter(d => docIds.includes(d.id));
       const results = [];
-      
+
       // Process sequentially with delays to avoid rate limiting
       for (const doc of docs) {
         try {
           await dataClient.functions.invoke('invokeRAG', {
             action: 'ingest',
             document_id: doc.id,
-            file_url: doc.file_url
+            file_url: doc.file_url,
+            file_name: doc.file_name,
+            document_meta: {
+              title: doc.title,
+              document_type: doc.document_type,
+              uploaded_by: doc.uploaded_by,
+              created_date: doc.created_date || doc.uploaded_at,
+              related_entity_type: doc.related_entity_type,
+              related_entity_id: doc.related_entity_id,
+            },
           });
           results.push({ id: doc.id, success: true });
-          
+
           // Wait 2 seconds between each document to avoid rate limits
           if (docs.indexOf(doc) < docs.length - 1) {
             await new Promise(resolve => setTimeout(resolve, 2000));
@@ -190,7 +200,7 @@ export default function Documents() {
           results.push({ id: doc.id, success: false, error: error.message });
         }
       }
-      
+
       return results;
     },
     onSuccess: (results, docIds) => {
@@ -198,7 +208,7 @@ export default function Documents() {
       setSelectedDocIds([]);
       const successful = results.filter(r => r.success).length;
       const failed = results.filter(r => !r.success).length;
-      
+
       if (failed === 0) {
         toast.success(`RAG processing started for ${successful} document${successful !== 1 ? 's' : ''}`);
       } else {
@@ -257,11 +267,11 @@ export default function Documents() {
 
   const filteredDocuments = documents.filter(doc => {
     const matchesSearch = doc.title?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                         doc.description?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                         getEntityName(doc).toLowerCase().includes(searchTerm.toLowerCase());
+      doc.description?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      getEntityName(doc).toLowerCase().includes(searchTerm.toLowerCase());
     const matchesType = typeFilter === 'all' || doc.document_type === typeFilter;
     const matchesEntity = entityFilter === 'all' || doc.related_entity_type === entityFilter;
-    
+
     let matchesExpiry = true;
     if (expiryFilter !== 'all') {
       const status = getExpiryStatus(doc.expiry_date);
@@ -269,7 +279,7 @@ export default function Documents() {
       if (expiryFilter === 'expiring') matchesExpiry = status?.label === 'Expiring' || status?.label === 'Expires Soon';
       if (expiryFilter === 'valid') matchesExpiry = status?.label === 'Valid' || !status;
     }
-    
+
     return matchesSearch && matchesType && matchesEntity && matchesExpiry;
   });
 
@@ -326,8 +336,8 @@ export default function Documents() {
   };
 
   const handleToggleSelection = (docId) => {
-    setSelectedDocIds(prev => 
-      prev.includes(docId) 
+    setSelectedDocIds(prev =>
+      prev.includes(docId)
         ? prev.filter(id => id !== docId)
         : [...prev, docId]
     );
@@ -385,8 +395,8 @@ export default function Documents() {
   };
 
   const toggleDocExpand = (docId) => {
-    setExpandedDocIds(prev => 
-      prev.includes(docId) 
+    setExpandedDocIds(prev =>
+      prev.includes(docId)
         ? prev.filter(id => id !== docId)
         : [...prev, docId]
     );
@@ -416,16 +426,16 @@ export default function Documents() {
             <p className="text-gray-400">Centralized document storage and AI-powered extraction</p>
           </div>
           <div className="flex gap-2">
-            <Button 
+            <Button
               onClick={() => setUploadDialogOpen(true)}
               className="bg-emerald-500 hover:bg-emerald-600"
             >
               <Upload className="w-4 h-4 mr-2" />
               Upload
             </Button>
-                                  {user?.user_metadata?.role === 'admin' && (
+            {isAdmin(user) && (
               <>
-                <Button 
+                <Button
                   onClick={() => setBulkUploadDialogOpen(true)}
                   variant="outline"
                   className="border-blue-500/30 text-blue-400 hover:bg-blue-500/10"
@@ -433,7 +443,7 @@ export default function Documents() {
                   <Files className="w-4 h-4 mr-2" />
                   Bulk Upload
                 </Button>
-                <Button 
+                <Button
                   onClick={() => setTagManagementOpen(true)}
                   variant="outline"
                   className="border-purple-500/30 text-purple-400 hover:bg-purple-500/10"
@@ -441,7 +451,7 @@ export default function Documents() {
                   <Tag className="w-4 h-4 mr-2" />
                   Manage Tags
                 </Button>
-                <Button 
+                <Button
                   onClick={() => setReprocessDialogOpen(true)}
                   variant="outline"
                   className="border-indigo-500/50 text-indigo-400 hover:bg-indigo-500/10"
@@ -449,7 +459,7 @@ export default function Documents() {
                   <TrendingUp className="w-4 h-4 mr-2" />
                   Batch Analysis
                 </Button>
-                <Button 
+                <Button
                   onClick={() => setAiSettingsOpen(true)}
                   variant="outline"
                   className="border-purple-500/50 text-purple-400 hover:bg-purple-500/10"
@@ -489,7 +499,7 @@ export default function Documents() {
 
         {/* AI Search */}
         {aiSearchExpanded && (
-          <AIDocumentSearch 
+          <AIDocumentSearch
             onDocumentSelect={(doc) => {
               setSelectedDocForAnalysis(doc);
               setAiSearchExpanded(false);
@@ -539,7 +549,7 @@ export default function Documents() {
             </CardContent>
           </Card>
 
-          <Card 
+          <Card
             className="bg-gradient-to-br from-purple-500/10 to-pink-500/10 border-purple-500/30 cursor-pointer hover:border-purple-500/50 transition-all"
             onClick={() => setAiSearchExpanded(!aiSearchExpanded)}
           >
@@ -566,7 +576,7 @@ export default function Documents() {
         </div>
 
         {aiSearchExpanded && (
-          <AIDocumentSearch 
+          <AIDocumentSearch
             onDocumentSelect={(doc) => {
               setSelectedDocForAnalysis(doc);
               setAiSearchExpanded(false);
@@ -589,50 +599,50 @@ export default function Documents() {
               </div>
 
               <Select value={typeFilter} onValueChange={setTypeFilter}>
-               <SelectTrigger className="bg-[#1a2128] border-[#2d3748] text-white">
-                 <SelectValue placeholder="Document Type" />
-               </SelectTrigger>
-               <SelectContent className="bg-[#1a2128] border-[#2d3748]">
-                 <SelectItem value="all">All Types</SelectItem>
-                 <SelectItem value="welcome_pack">Welcome Pack</SelectItem>
-                 <SelectItem value="service_agreement">Service Agreement</SelectItem>
-                 <SelectItem value="consent_form">Consent Form</SelectItem>
-                 <SelectItem value="ndis_plan">NDIS Plan</SelectItem>
-                 <SelectItem value="certification">Certification</SelectItem>
-                 <SelectItem value="contract">Contract</SelectItem>
-                 <SelectItem value="insurance">Insurance</SelectItem>
-                 <SelectItem value="identification">Identification</SelectItem>
-                 <SelectItem value="license">License</SelectItem>
-                 <SelectItem value="policy">Policy</SelectItem>
-                 <SelectItem value="compliance">Compliance</SelectItem>
-                 <SelectItem value="other">Other</SelectItem>
-               </SelectContent>
+                <SelectTrigger className="bg-[#1a2128] border-[#2d3748] text-white">
+                  <SelectValue placeholder="Document Type" />
+                </SelectTrigger>
+                <SelectContent className="bg-[#1a2128] border-[#2d3748]">
+                  <SelectItem value="all">All Types</SelectItem>
+                  <SelectItem value="welcome_pack">Welcome Pack</SelectItem>
+                  <SelectItem value="service_agreement">Service Agreement</SelectItem>
+                  <SelectItem value="consent_form">Consent Form</SelectItem>
+                  <SelectItem value="ndis_plan">NDIS Plan</SelectItem>
+                  <SelectItem value="certification">Certification</SelectItem>
+                  <SelectItem value="contract">Contract</SelectItem>
+                  <SelectItem value="insurance">Insurance</SelectItem>
+                  <SelectItem value="identification">Identification</SelectItem>
+                  <SelectItem value="license">License</SelectItem>
+                  <SelectItem value="policy">Policy</SelectItem>
+                  <SelectItem value="compliance">Compliance</SelectItem>
+                  <SelectItem value="other">Other</SelectItem>
+                </SelectContent>
               </Select>
 
               <Select value={expiryFilter} onValueChange={setExpiryFilter}>
-               <SelectTrigger className="bg-[#1a2128] border-[#2d3748] text-white">
-                 <SelectValue placeholder="Expiry Status" />
-               </SelectTrigger>
-               <SelectContent className="bg-[#1a2128] border-[#2d3748]">
-                 <SelectItem value="all">All Documents</SelectItem>
-                 <SelectItem value="expired">Expired</SelectItem>
-                 <SelectItem value="expiring">Expiring Soon</SelectItem>
-                 <SelectItem value="valid">Valid</SelectItem>
-               </SelectContent>
+                <SelectTrigger className="bg-[#1a2128] border-[#2d3748] text-white">
+                  <SelectValue placeholder="Expiry Status" />
+                </SelectTrigger>
+                <SelectContent className="bg-[#1a2128] border-[#2d3748]">
+                  <SelectItem value="all">All Documents</SelectItem>
+                  <SelectItem value="expired">Expired</SelectItem>
+                  <SelectItem value="expiring">Expiring Soon</SelectItem>
+                  <SelectItem value="valid">Valid</SelectItem>
+                </SelectContent>
               </Select>
 
               <Select value={entityFilter} onValueChange={setEntityFilter}>
-               <SelectTrigger className="bg-[#1a2128] border-[#2d3748] text-white">
-                 <SelectValue placeholder="Entity Type" />
-               </SelectTrigger>
-               <SelectContent className="bg-[#1a2128] border-[#2d3748]">
-                 <SelectItem value="all">All Entities</SelectItem>
-                 <SelectItem value="Property">Properties</SelectItem>
-                 <SelectItem value="WorkOrder">Work Orders</SelectItem>
-                 <SelectItem value="Staff">Staff</SelectItem>
-                 <SelectItem value="Contract">Contracts</SelectItem>
-                 <SelectItem value="Inspection">Inspections</SelectItem>
-               </SelectContent>
+                <SelectTrigger className="bg-[#1a2128] border-[#2d3748] text-white">
+                  <SelectValue placeholder="Entity Type" />
+                </SelectTrigger>
+                <SelectContent className="bg-[#1a2128] border-[#2d3748]">
+                  <SelectItem value="all">All Entities</SelectItem>
+                  <SelectItem value="Property">Properties</SelectItem>
+                  <SelectItem value="WorkOrder">Work Orders</SelectItem>
+                  <SelectItem value="Staff">Staff</SelectItem>
+                  <SelectItem value="Contract">Contracts</SelectItem>
+                  <SelectItem value="Inspection">Inspections</SelectItem>
+                </SelectContent>
               </Select>
             </div>
           </CardContent>
@@ -684,8 +694,8 @@ export default function Documents() {
                   const isExpanded = expandedDocIds.includes(doc.id);
 
                   return (
-                    <motion.div 
-                      key={doc.id} 
+                    <motion.div
+                      key={doc.id}
                       initial={{ opacity: 0, y: 20 }}
                       animate={{ opacity: 1, y: 0 }}
                       transition={{ duration: 0.3 }}
@@ -693,295 +703,294 @@ export default function Documents() {
                     >
                       <div className="p-4 hover:bg-[#1a2128] transition-colors">
                         <div className="flex items-start gap-4">
-                        <div 
-                          className={`w-6 h-6 rounded border-2 flex items-center justify-center cursor-pointer shrink-0 mt-1 ${
-                            selectedDocIds.includes(doc.id)
+                          <div
+                            className={`w-6 h-6 rounded border-2 flex items-center justify-center cursor-pointer shrink-0 mt-1 ${selectedDocIds.includes(doc.id)
                               ? 'bg-emerald-500 border-emerald-500'
                               : 'border-[#2d3748] hover:border-emerald-500/50'
-                          }`}
-                          onClick={() => handleToggleSelection(doc.id)}
-                        >
-                          {selectedDocIds.includes(doc.id) && (
-                            <Check className="w-4 h-4 text-white" />
-                          )}
-                        </div>
-                        <div className="text-3xl">{getFileIcon(doc.file_type)}</div>
-                        
-                        <div className="flex-1 min-w-0">
-                          <div 
-                            className="flex items-start justify-between gap-4 mb-2 cursor-pointer"
-                            onClick={() => toggleDocExpand(doc.id)}
+                              }`}
+                            onClick={() => handleToggleSelection(doc.id)}
                           >
-                            <div className="flex-1 min-w-0">
-                              <h3 className="font-semibold text-white truncate hover:text-emerald-400 transition-colors">
-                                {doc.title}
-                              </h3>
-                              <p className="text-sm text-gray-400 truncate">
-                                {doc.description || 'No description'}
-                              </p>
-                            </div>
-                            <motion.div
-                              animate={{ rotate: isExpanded ? 180 : 0 }}
-                              transition={{ duration: 0.2 }}
-                              className="shrink-0"
+                            {selectedDocIds.includes(doc.id) && (
+                              <Check className="w-4 h-4 text-white" />
+                            )}
+                          </div>
+                          <div className="text-3xl">{getFileIcon(doc.file_type)}</div>
+
+                          <div className="flex-1 min-w-0">
+                            <div
+                              className="flex items-start justify-between gap-4 mb-2 cursor-pointer"
+                              onClick={() => toggleDocExpand(doc.id)}
                             >
-                              <ChevronRight className="w-5 h-5 text-gray-500" />
-                            </motion.div>
-                          </div>
-
-                          <div className="flex flex-wrap gap-2 mb-3">
-                            <Badge className={typeColors[doc.document_type] || typeColors.other}>
-                              {doc.document_type}
-                            </Badge>
-                            <Badge variant="outline" className="border-[#2d3748] text-gray-400">
-                              {doc.related_entity_type}: {getEntityName(doc)}
-                            </Badge>
-                            {expiryStatus && (
-                              <Badge className={`${expiryStatus.bg} ${expiryStatus.color} flex items-center gap-1`}>
-                                <StatusIcon className="w-3 h-3" />
-                                {expiryStatus.label}
-                              </Badge>
-                            )}
-                            {doc.verified && (
-                              <Badge className="bg-blue-500/20 text-blue-400">
-                                <CheckCircle2 className="w-3 h-3 mr-1" />
-                                Verified
-                              </Badge>
-                            )}
-                            {doc.version > 1 && (
-                              <Badge variant="outline" className="border-purple-500/30 text-purple-400">
-                                v{doc.version}
-                              </Badge>
-                            )}
-                            {doc.ai_enabled && (
-                              <Badge className="bg-purple-500/20 text-purple-400">
-                                <Sparkles className="w-3 h-3 mr-1" />
-                                AI Analyzed
-                              </Badge>
-                            )}
-                            {doc.ai_analysis?.potential_issues?.length > 0 && (
-                              <Badge className="bg-red-500/20 text-red-400">
-                                {doc.ai_analysis.potential_issues.length} Issue{doc.ai_analysis.potential_issues.length !== 1 ? 's' : ''}
-                              </Badge>
-                            )}
-                            {doc.ai_analysis?.potential_issues?.length > 0 && (
-                              <Badge className="bg-red-500/20 text-red-400">
-                                <AlertTriangle className="w-3 h-3 mr-1" />
-                                {doc.ai_analysis.potential_issues.length} Issue{doc.ai_analysis.potential_issues.length !== 1 ? 's' : ''}
-                              </Badge>
-                            )}
-                          </div>
-
-                          <AnimatePresence>
-                            {isExpanded && (
+                              <div className="flex-1 min-w-0">
+                                <h3 className="font-semibold text-white truncate hover:text-emerald-400 transition-colors">
+                                  {doc.title}
+                                </h3>
+                                <p className="text-sm text-gray-400 truncate">
+                                  {doc.description || 'No description'}
+                                </p>
+                              </div>
                               <motion.div
-                                initial={{ opacity: 0, height: 0 }}
-                                animate={{ opacity: 1, height: 'auto' }}
-                                exit={{ opacity: 0, height: 0 }}
-                                transition={{ duration: 0.3, ease: 'easeInOut' }}
-                                className="overflow-hidden"
+                                animate={{ rotate: isExpanded ? 180 : 0 }}
+                                transition={{ duration: 0.2 }}
+                                className="shrink-0"
                               >
-                                <div className="flex flex-wrap items-center gap-4 text-xs text-gray-500 mt-3">
-                                  {(doc.uploaded_at || doc.created_date) && (() => {
-                                    try {
-                                      const date = new Date(doc.uploaded_at || doc.created_date);
-                                      if (!isNaN(date.getTime())) {
-                                        return (
-                                          <div className="flex items-center gap-1">
-                                            <Calendar className="w-3 h-3" />
-                                            <span>Uploaded {format(date, 'MMM d, yyyy')}</span>
-                                          </div>
-                                        );
-                                      }
-                                    } catch {}
-                                    return null;
-                                  })()}
-                                  {doc.expiry_date && (() => {
-                                    try {
-                                      const date = new Date(doc.expiry_date);
-                                      if (!isNaN(date.getTime())) {
-                                        return (
-                                          <div className="flex items-center gap-1">
-                                            <Clock className="w-3 h-3" />
-                                            <span>Expires {format(date, 'MMM d, yyyy')}</span>
-                                          </div>
-                                        );
-                                      }
-                                    } catch {}
-                                    return null;
-                                  })()}
-                                  {doc.uploaded_by && (
-                                    <span>By: {doc.uploaded_by}</span>
-                                  )}
-                                </div>
+                                <ChevronRight className="w-5 h-5 text-gray-500" />
+                              </motion.div>
+                            </div>
 
-                                <div className="flex flex-wrap gap-2 mt-3">
-                                  <Button
-                                    size="sm"
-                                    variant="ghost"
-                                    onClick={() => window.open(doc.file_url, '_blank')}
-                                    className="text-blue-500 hover:text-blue-400"
-                                  >
-                                    <Eye className="w-4 h-4 mr-1" />
-                                    View
-                                  </Button>
-                                  <Button
-                                    size="sm"
-                                    variant="ghost"
-                                    onClick={() => {
-                                      const a = document.createElement('a');
-                                      a.href = doc.file_url;
-                                      a.download = doc.file_name || 'document';
-                                      a.click();
-                                    }}
-                                    className="text-emerald-500 hover:text-emerald-400"
-                                  >
-                                    <Download className="w-4 h-4 mr-1" />
-                                    Download
-                                  </Button>
-                                  <Button
-                                    size="sm"
-                                    variant="ghost"
-                                    onClick={() => setShareDialog(doc)}
-                                    className="text-purple-500 hover:text-purple-400"
-                                  >
-                                    <Share2 className="w-4 h-4 mr-1" />
-                                    Share
-                                  </Button>
-                                  {!doc.ai_enabled && (
+                            <div className="flex flex-wrap gap-2 mb-3">
+                              <Badge className={typeColors[doc.document_type] || typeColors.other}>
+                                {doc.document_type}
+                              </Badge>
+                              <Badge variant="outline" className="border-[#2d3748] text-gray-400">
+                                {doc.related_entity_type}: {getEntityName(doc)}
+                              </Badge>
+                              {expiryStatus && (
+                                <Badge className={`${expiryStatus.bg} ${expiryStatus.color} flex items-center gap-1`}>
+                                  <StatusIcon className="w-3 h-3" />
+                                  {expiryStatus.label}
+                                </Badge>
+                              )}
+                              {doc.verified && (
+                                <Badge className="bg-blue-500/20 text-blue-400">
+                                  <CheckCircle2 className="w-3 h-3 mr-1" />
+                                  Verified
+                                </Badge>
+                              )}
+                              {doc.version > 1 && (
+                                <Badge variant="outline" className="border-purple-500/30 text-purple-400">
+                                  v{doc.version}
+                                </Badge>
+                              )}
+                              {doc.ai_enabled && (
+                                <Badge className="bg-purple-500/20 text-purple-400">
+                                  <Sparkles className="w-3 h-3 mr-1" />
+                                  AI Analyzed
+                                </Badge>
+                              )}
+                              {doc.ai_analysis?.potential_issues?.length > 0 && (
+                                <Badge className="bg-red-500/20 text-red-400">
+                                  {doc.ai_analysis.potential_issues.length} Issue{doc.ai_analysis.potential_issues.length !== 1 ? 's' : ''}
+                                </Badge>
+                              )}
+                              {doc.ai_analysis?.potential_issues?.length > 0 && (
+                                <Badge className="bg-red-500/20 text-red-400">
+                                  <AlertTriangle className="w-3 h-3 mr-1" />
+                                  {doc.ai_analysis.potential_issues.length} Issue{doc.ai_analysis.potential_issues.length !== 1 ? 's' : ''}
+                                </Badge>
+                              )}
+                            </div>
+
+                            <AnimatePresence>
+                              {isExpanded && (
+                                <motion.div
+                                  initial={{ opacity: 0, height: 0 }}
+                                  animate={{ opacity: 1, height: 'auto' }}
+                                  exit={{ opacity: 0, height: 0 }}
+                                  transition={{ duration: 0.3, ease: 'easeInOut' }}
+                                  className="overflow-hidden"
+                                >
+                                  <div className="flex flex-wrap items-center gap-4 text-xs text-gray-500 mt-3">
+                                    {(doc.uploaded_at || doc.created_date) && (() => {
+                                      try {
+                                        const date = new Date(doc.uploaded_at || doc.created_date);
+                                        if (!isNaN(date.getTime())) {
+                                          return (
+                                            <div className="flex items-center gap-1">
+                                              <Calendar className="w-3 h-3" />
+                                              <span>Uploaded {format(date, 'MMM d, yyyy')}</span>
+                                            </div>
+                                          );
+                                        }
+                                      } catch { }
+                                      return null;
+                                    })()}
+                                    {doc.expiry_date && (() => {
+                                      try {
+                                        const date = new Date(doc.expiry_date);
+                                        if (!isNaN(date.getTime())) {
+                                          return (
+                                            <div className="flex items-center gap-1">
+                                              <Clock className="w-3 h-3" />
+                                              <span>Expires {format(date, 'MMM d, yyyy')}</span>
+                                            </div>
+                                          );
+                                        }
+                                      } catch { }
+                                      return null;
+                                    })()}
+                                    {doc.uploaded_by && (
+                                      <span>By: {doc.uploaded_by}</span>
+                                    )}
+                                  </div>
+
+                                  <div className="flex flex-wrap gap-2 mt-3">
                                     <Button
                                       size="sm"
                                       variant="ghost"
-                                      onClick={() => handleReanalyzeDocument(doc)}
+                                      onClick={() => window.open(doc.file_url, '_blank')}
+                                      className="text-blue-500 hover:text-blue-400"
+                                    >
+                                      <Eye className="w-4 h-4 mr-1" />
+                                      View
+                                    </Button>
+                                    <Button
+                                      size="sm"
+                                      variant="ghost"
+                                      onClick={() => {
+                                        const a = document.createElement('a');
+                                        a.href = doc.file_url;
+                                        a.download = doc.file_name || 'document';
+                                        a.click();
+                                      }}
+                                      className="text-emerald-500 hover:text-emerald-400"
+                                    >
+                                      <Download className="w-4 h-4 mr-1" />
+                                      Download
+                                    </Button>
+                                    <Button
+                                      size="sm"
+                                      variant="ghost"
+                                      onClick={() => setShareDialog(doc)}
                                       className="text-purple-500 hover:text-purple-400"
                                     >
-                                      <Sparkles className="w-4 h-4 mr-1" />
-                                      Analyze with AI
+                                      <Share2 className="w-4 h-4 mr-1" />
+                                      Share
                                     </Button>
-                                  )}
-                                  <WelcomePackExtractButton document={doc} />
-                                  {doc.ai_enabled && (
-                                    <>
+                                    {!doc.ai_enabled && (
                                       <Button
                                         size="sm"
                                         variant="ghost"
                                         onClick={() => handleReanalyzeDocument(doc)}
                                         className="text-purple-500 hover:text-purple-400"
                                       >
-                                        <RefreshCw className="w-4 h-4 mr-1" />
-                                        Re-analyze
+                                        <Sparkles className="w-4 h-4 mr-1" />
+                                        Analyze with AI
                                       </Button>
-                                      <Button
-                                        size="sm"
-                                        variant="ghost"
-                                        onClick={() => setQnaDialog(doc)}
-                                        className="text-emerald-500 hover:text-emerald-400"
-                                      >
-                                        <MessageSquare className="w-4 h-4 mr-1" />
-                                        Ask AI
-                                      </Button>
-                                      {doc.document_type === 'contract' && (
+                                    )}
+                                    <WelcomePackExtractButton document={doc} />
+                                    {doc.ai_enabled && (
+                                      <>
                                         <Button
                                           size="sm"
                                           variant="ghost"
-                                          onClick={() => doc.ai_analysis?.contract_analysis ? 
-                                            setContractAnalysisDialog(doc) : 
-                                            handleContractAnalysis(doc)
-                                          }
-                                          className="text-blue-500 hover:text-blue-400"
+                                          onClick={() => handleReanalyzeDocument(doc)}
+                                          className="text-purple-500 hover:text-purple-400"
                                         >
-                                          <Scale className="w-4 h-4 mr-1" />
-                                          {doc.ai_analysis?.contract_analysis ? 'View' : 'Analyze'} Contract
+                                          <RefreshCw className="w-4 h-4 mr-1" />
+                                          Re-analyze
                                         </Button>
-                                      )}
-                                    </>
-                                  )}
-                                  <div className="ml-auto">
-                                    <RAGProcessButton 
-                                      document={doc}
-                                      onProcessComplete={() => queryClient.invalidateQueries({ queryKey: ['all-documents'] })}
-                                    />
-                                  </div>
-                                  <Button
-                                    size="sm"
-                                    variant="ghost"
-                                    onClick={() => setVersionHistoryDialog(doc)}
-                                    className="text-amber-500 hover:text-amber-400"
-                                  >
-                                    <History className="w-4 h-4 mr-1" />
-                                    History
-                                  </Button>
-                                  {doc.replaces_document_id && (
+                                        <Button
+                                          size="sm"
+                                          variant="ghost"
+                                          onClick={() => setQnaDialog(doc)}
+                                          className="text-emerald-500 hover:text-emerald-400"
+                                        >
+                                          <MessageSquare className="w-4 h-4 mr-1" />
+                                          Ask AI
+                                        </Button>
+                                        {doc.document_type === 'contract' && (
+                                          <Button
+                                            size="sm"
+                                            variant="ghost"
+                                            onClick={() => doc.ai_analysis?.contract_analysis ?
+                                              setContractAnalysisDialog(doc) :
+                                              handleContractAnalysis(doc)
+                                            }
+                                            className="text-blue-500 hover:text-blue-400"
+                                          >
+                                            <Scale className="w-4 h-4 mr-1" />
+                                            {doc.ai_analysis?.contract_analysis ? 'View' : 'Analyze'} Contract
+                                          </Button>
+                                        )}
+                                      </>
+                                    )}
+                                    <div className="ml-auto">
+                                      <RAGProcessButton
+                                        document={doc}
+                                        onProcessComplete={() => queryClient.invalidateQueries({ queryKey: ['all-documents'] })}
+                                      />
+                                    </div>
                                     <Button
                                       size="sm"
                                       variant="ghost"
-                                      onClick={() => {
-                                        const prevDoc = documents.find(d => d.id === doc.replaces_document_id);
-                                        if (prevDoc) {
-                                          setComparisonDocuments({ current: doc, previous: prevDoc });
-                                        }
-                                      }}
-                                      className="text-cyan-500 hover:text-cyan-400"
+                                      onClick={() => setVersionHistoryDialog(doc)}
+                                      className="text-amber-500 hover:text-amber-400"
                                     >
-                                      <GitCompare className="w-4 h-4 mr-1" />
-                                      Compare
+                                      <History className="w-4 h-4 mr-1" />
+                                      History
                                     </Button>
+                                    {doc.replaces_document_id && (
+                                      <Button
+                                        size="sm"
+                                        variant="ghost"
+                                        onClick={() => {
+                                          const prevDoc = documents.find(d => d.id === doc.replaces_document_id);
+                                          if (prevDoc) {
+                                            setComparisonDocuments({ current: doc, previous: prevDoc });
+                                          }
+                                        }}
+                                        className="text-cyan-500 hover:text-cyan-400"
+                                      >
+                                        <GitCompare className="w-4 h-4 mr-1" />
+                                        Compare
+                                      </Button>
+                                    )}
+                                    {isAdmin(user) && (
+                                      <Button
+                                        size="sm"
+                                        variant="ghost"
+                                        onClick={() => handleDelete(doc)}
+                                        className="text-red-500 hover:text-red-400"
+                                      >
+                                        <Trash2 className="w-4 h-4 mr-1" />
+                                        Delete
+                                      </Button>
+                                    )}
+                                  </div>
+
+                                  {/* AI Analysis Section */}
+                                  {doc.ai_enabled && doc.ai_analysis && (
+                                    <div className="mt-4 pt-4 border-t border-[#2d3748]">
+                                      <AIDocumentAnalysis
+                                        document={doc}
+                                        onReanalyze={() => handleReanalyzeDocument(doc)}
+                                      />
+                                    </div>
                                   )}
-            {user?.user_metadata?.role === 'admin' && (
-                                    <Button
-                                      size="sm"
-                                      variant="ghost"
-                                      onClick={() => handleDelete(doc)}
-                                      className="text-red-500 hover:text-red-400"
-                                    >
-                                      <Trash2 className="w-4 h-4 mr-1" />
-                                      Delete
-                                    </Button>
+
+                                  {/* RAG Multi-Modal Data */}
+                                  {doc.ai_analysis?.extracted_multi_modal_data && (
+                                    <div className="mt-4">
+                                      <MultiModalDataDisplay
+                                        extractedData={doc.ai_analysis.extracted_multi_modal_data}
+                                      />
+                                    </div>
                                   )}
-                                </div>
 
-                                {/* AI Analysis Section */}
-                                {doc.ai_enabled && doc.ai_analysis && (
-                                  <div className="mt-4 pt-4 border-t border-[#2d3748]">
-                                    <AIDocumentAnalysis 
-                                      document={doc}
-                                      onReanalyze={() => handleReanalyzeDocument(doc)}
-                                    />
-                                  </div>
-                                )}
-
-                                {/* RAG Multi-Modal Data */}
-                                {doc.ai_analysis?.extracted_multi_modal_data && (
-                                  <div className="mt-4">
-                                    <MultiModalDataDisplay 
-                                      extractedData={doc.ai_analysis.extracted_multi_modal_data}
-                                    />
-                                  </div>
-                                )}
-
-                                {/* RAG Semantic Summary */}
-                                {doc.ai_analysis?.semantic_summary && (
-                                  <div className="mt-4 pt-4 border-t border-[#2d3748]">
-                                    <Card className="bg-[#1a2128] border-emerald-500/30">
-                                      <CardHeader>
-                                        <CardTitle className="text-sm text-white flex items-center gap-2">
-                                          <Sparkles className="w-4 h-4 text-emerald-500" />
-                                          RAG Semantic Summary
-                                        </CardTitle>
-                                      </CardHeader>
-                                      <CardContent>
-                                        <p className="text-sm text-gray-300">{doc.ai_analysis.semantic_summary}</p>
-                                      </CardContent>
-                                    </Card>
-                                  </div>
-                                )}
-                              </motion.div>
-                            )}
-                          </AnimatePresence>
+                                  {/* RAG Semantic Summary */}
+                                  {doc.ai_analysis?.semantic_summary && (
+                                    <div className="mt-4 pt-4 border-t border-[#2d3748]">
+                                      <Card className="bg-[#1a2128] border-emerald-500/30">
+                                        <CardHeader>
+                                          <CardTitle className="text-sm text-white flex items-center gap-2">
+                                            <Sparkles className="w-4 h-4 text-emerald-500" />
+                                            RAG Semantic Summary
+                                          </CardTitle>
+                                        </CardHeader>
+                                        <CardContent>
+                                          <p className="text-sm text-gray-300">{doc.ai_analysis.semantic_summary}</p>
+                                        </CardContent>
+                                      </Card>
+                                    </div>
+                                  )}
+                                </motion.div>
+                              )}
+                            </AnimatePresence>
+                          </div>
                         </div>
                       </div>
-                    </div>
-                  </motion.div>
+                    </motion.div>
                   );
                 })}
               </div>
@@ -1118,6 +1127,6 @@ export default function Documents() {
           </div>
         </div>
       )}
-      </div>
-      );
-      }
+    </div>
+  );
+}

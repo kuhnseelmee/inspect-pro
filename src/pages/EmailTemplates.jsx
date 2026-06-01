@@ -3,8 +3,8 @@ import { useAuth } from '@/contexts/AuthContext';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Mail, Eye, Zap, AlertTriangle } from 'lucide-react';
-import { hasPermission } from '../components/utils/permissions';
-import EmailPreview from '../components/email/EmailPreview';
+import { hasPermission } from '@/components/utils/permissions';
+import EmailPreview from '@/components/email/EmailPreview';
 
 export default function EmailTemplates() {
   const { user } = useAuth();

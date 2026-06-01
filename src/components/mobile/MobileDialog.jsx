@@ -1,5 +1,5 @@
 import React from 'react';
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { useMobileDetect } from '@/components/mobile/useMobileDetect';
 import { X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -8,10 +8,11 @@ import { Button } from '@/components/ui/button';
  * Mobile-optimized dialog that becomes full-screen on mobile devices
  * Provides better UX with larger touch targets and improved keyboard handling
  */
-export default function MobileDialog({ 
-  isOpen, 
-  onClose, 
-  title, 
+export default function MobileDialog({
+  isOpen,
+  onClose,
+  title,
+  description,
   children,
   showCloseButton = true,
   className = ""
@@ -21,7 +22,7 @@ export default function MobileDialog({
   if (isMobile) {
     return (
       <Dialog open={isOpen} onOpenChange={onClose}>
-        <DialogContent 
+        <DialogContent
           className={`fixed inset-0 h-screen w-screen max-w-none m-0 p-0 rounded-none bg-[#0a0e14] border-none ${className}`}
           onInteractOutside={(e) => e.preventDefault()}
         >
@@ -30,6 +31,11 @@ export default function MobileDialog({
             <DialogTitle className="text-lg font-semibold text-white flex-1">
               {title}
             </DialogTitle>
+            {description && (
+              <DialogDescription className="sr-only">
+                {description}
+              </DialogDescription>
+            )}
             {showCloseButton && (
               <Button
                 variant="ghost"
@@ -57,6 +63,11 @@ export default function MobileDialog({
       <DialogContent className={`bg-[#151b23] border-[#2d3748] max-w-2xl max-h-[90vh] overflow-y-auto ${className}`}>
         <DialogHeader>
           <DialogTitle className="text-white">{title}</DialogTitle>
+          {description && (
+            <DialogDescription className="sr-only">
+              {description}
+            </DialogDescription>
+          )}
         </DialogHeader>
         <div className="mt-4">
           {children}

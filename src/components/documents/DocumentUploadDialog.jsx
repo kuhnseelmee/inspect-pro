@@ -25,8 +25,8 @@ export default function DocumentUploadDialog({ isOpen, onClose, relatedEntity, r
     document_type: 'other',
     related_entity_type: relatedEntity || 'none',
     related_entity_id: relatedEntityId || '',
-    expiry_date: '',
-    issue_date: '',
+    expiry_date: null,
+    issue_date: null,
     access_level: 'admin_only',
     tags: [],
   });
@@ -37,6 +37,7 @@ export default function DocumentUploadDialog({ isOpen, onClose, relatedEntity, r
   const documentsEnabled = dataClient.isEntityMapped('Document');
   const supabaseStorageReady = isSupabaseStorageConfigured();
   const canUpload = supabaseStorageReady;
+  const ragProxyEnabled = Boolean(import.meta.env.VITE_RAG_PROXY_URL);
 
   const { data: properties = [] } = useQuery({
     queryKey: ['properties'],
@@ -72,8 +73,8 @@ export default function DocumentUploadDialog({ isOpen, onClose, relatedEntity, r
       document_type: 'other',
       related_entity_type: relatedEntity || 'none',
       related_entity_id: relatedEntityId || '',
-      expiry_date: '',
-      issue_date: '',
+      expiry_date: null,
+      issue_date: null,
       access_level: 'admin_only',
       tags: [],
     });
@@ -128,46 +129,133 @@ export default function DocumentUploadDialog({ isOpen, onClose, relatedEntity, r
       if (!user) {
         throw new Error('User not available');
       }
+
+      console.log('User info:', {
+        hasEmail: !!user.email,
+        hasId: !!user.id,
+        email: user.email,
+        id: user.id
+      });
+
       // Use already uploaded file URL or upload now
       const file_url = uploadedFileUrl || (await dataClient.integrations.Core.UploadFile({ file: selectedFile })).file_url;
 
-      // Create document record
+      console.log('File uploaded:', { file_url, file_name: selectedFile.name });
+
+      // Use user.id as the primary identifier, fallback to email then 'unknown'
+      const uploadedBy = user.id || user.email || 'unknown';
+      console.log('Safe user ID extracted:', uploadedBy);
+
+      // Create document record - explicitly define all fields to avoid circular references
+      // Ensure all values are serializable (no functions, no circular refs)
+
+      // Safely serialize tags - filter out any non-primitive values
+      const safeTags = (() => {
+        try {
+          if (!Array.isArray(formData.tags)) return [];
+          return formData.tags
+            .filter(t => t != null && typeof t !== 'object' && typeof t !== 'function')
+            .map(t => String(t).trim())
+            .filter(t => t.length > 0);
+        } catch (err) {
+          console.error('Error processing tags:', err);
+          return [];
+        }
+      })();
+
       const docData = {
-        ...formData,
-        related_entity_type: formData.related_entity_type === 'none' ? undefined : formData.related_entity_type,
-        related_entity_id: formData.related_entity_type === 'none' ? undefined : formData.related_entity_id,
-        file_url,
-        file_name: selectedFile.name,
-        file_size: selectedFile.size,
-        file_type: selectedFile.type,
-        uploaded_by: user.email,
+        title: String(formData.title || '').trim(),
+        description: formData.description ? String(formData.description).trim() : null,
+        document_type: String(formData.document_type),
+        related_entity_type: formData.related_entity_type === 'none' ? null : (formData.related_entity_type || null),
+        related_entity_id: formData.related_entity_type === 'none' ? null : (formData.related_entity_id || null),
+        issue_date: formData.issue_date || null,
+        expiry_date: formData.expiry_date || null,
+        access_level: String(formData.access_level),
+        tags: safeTags,
+        file_url: String(file_url),
+        file_name: String(selectedFile.name),
+        file_size: Number(selectedFile.size),
+        file_type: String(selectedFile.type),
+        uploaded_by: uploadedBy,
         uploaded_at: new Date().toISOString(),
-        ai_enabled: enableAIExtraction,
-        ai_analysis: enableAIExtraction ? {
+        ai_enabled: Boolean(enableAIExtraction)
+      };
+
+      // Only add ai_analysis if AI is enabled
+      if (enableAIExtraction) {
+        docData.ai_analysis = {
           status: 'pending',
           started_at: new Date().toISOString()
-        } : undefined
-      };
+        };
+      }
+
+      // Debug: Log each field individually to find the problematic one
+      console.log('=== Document Data Debug ===');
+      for (const [key, value] of Object.entries(docData)) {
+        try {
+          JSON.stringify(value);
+          console.log(`✓ ${key}:`, typeof value, value === null ? 'null' : value === undefined ? 'undefined' : '');
+        } catch (err) {
+          console.error(`✗ ${key} FAILED:`, err.message);
+          console.error('Problematic value:', value);
+        }
+      }
+
+      // Validate the data can be serialized (catches circular references early)
+      try {
+        const serialized = JSON.stringify(docData);
+        console.log('✓ Document data validated - ready to upload');
+        console.log('Data preview:', serialized.substring(0, 200) + '...');
+      } catch (serializationError) {
+        console.error('Document data serialization failed:', serializationError);
+        console.error('Full docData:', docData);
+        throw new Error('Document data contains invalid structure: ' + serializationError.message);
+      }
 
       const doc = await dataClient.entities.Document.create(docData);
 
-      // Trigger AI intelligence and entity extraction if enabled
+      // Trigger AI intelligence and entity extraction if enabled (Non-fatal)
       if (aiFeaturesEnabled && enableAIExtraction && selectedFile.type.includes('pdf')) {
         // Run document intelligence (classification + key info + tags)
         dataClient.functions.invoke('documentIntelligence', {
-          document_id: doc.id
-        }).catch(err => console.error('Document intelligence failed:', err));
-        
-        // Run entity extraction in parallel
+          document_id: doc.id,
+          analysis_type: 'classification'
+        }).catch(err => console.warn('Document intelligence failed (non-fatal):', err));
+
+        // Run entity extraction
         dataClient.functions.invoke('extractEntities', {
           document_id: doc.id,
           file_url
-        }).then(() => {
-          // Link extracted entities after extraction completes
-          dataClient.functions.invoke('linkExtractedEntities', {
-            document_id: doc.id
-          }).catch(err => console.error('Entity linking failed:', err));
-        }).catch(err => console.error('Entity extraction failed:', err));
+        }).then((result) => {
+          // Only link if entities were actually extracted
+          const entities = Array.isArray(result?.extracted_entities) ? result.extracted_entities : [];
+          if (entities.length > 0) {
+            dataClient.functions.invoke('linkExtractedEntities', {
+              document_id: doc.id,
+              extracted_entities: entities
+            }).catch(err => console.warn('Entity linking failed (non-fatal):', err));
+          }
+        }).catch(err => console.warn('Entity extraction failed (non-fatal):', err));
+      }
+
+      if (ragProxyEnabled) {
+        dataClient.functions.invoke('ragIngestDocument', {
+          document_id: doc.id,
+          file_url,
+          file_name: selectedFile.name,
+          document_meta: {
+            title: doc.title,
+            document_type: doc.document_type,
+            uploaded_by: doc.uploaded_by,
+            created_date: doc.created_date || doc.uploaded_at,
+            related_entity_type: doc.related_entity_type,
+            related_entity_id: doc.related_entity_id,
+          },
+        }).catch((err) => {
+          console.error('RAG ingestion failed:', err);
+          toast.error('RAG indexing failed: ' + err.message);
+        });
       }
 
       queryClient.invalidateQueries({ queryKey: ['all-documents'] });
@@ -176,7 +264,27 @@ export default function DocumentUploadDialog({ isOpen, onClose, relatedEntity, r
       onClose();
       resetForm();
     } catch (error) {
-      toast.error('Failed to upload: ' + error.message);
+      console.error('=== Document Upload Error ===');
+      console.error('Error object:', error);
+      console.error('Error message:', error?.message);
+      console.error('Error details:', error?.details);
+      console.error('Error hint:', error?.hint);
+      console.error('Error code:', error?.code);
+      console.error('Full error:', JSON.stringify(error, null, 2));
+
+      const errorMessage = error?.message || error?.details || String(error);
+
+      if (errorMessage.includes('stack depth') || errorMessage.includes('circular')) {
+        toast.error('Upload failed: Data structure error. Please try again or contact support.');
+      } else if (errorMessage.includes('duplicate') || errorMessage.includes('unique')) {
+        toast.error('Upload failed: Duplicate document. ' + errorMessage);
+      } else if (errorMessage.includes('permission') || errorMessage.includes('policy')) {
+        toast.error('Upload failed: Permission denied. Check RLS policies.');
+      } else if (errorMessage.includes('column') || errorMessage.includes('violates')) {
+        toast.error('Upload failed: Database constraint error. ' + errorMessage);
+      } else {
+        toast.error('Failed to upload: ' + errorMessage);
+      }
     } finally {
       setUploading(false);
     }
@@ -211,7 +319,12 @@ export default function DocumentUploadDialog({ isOpen, onClose, relatedEntity, r
   };
 
   return (
-    <MobileDialog isOpen={isOpen} onClose={onClose} title="Upload Document">
+    <MobileDialog
+      isOpen={isOpen}
+      onClose={onClose}
+      title="Upload Document"
+      description="Upload a document and optionally run AI extraction and RAG indexing."
+    >
       <form onSubmit={handleSubmit} className="space-y-4">
         {/* File Upload */}
         {(!supabaseStorageReady || !documentsEnabled || !aiFeaturesEnabled) && (
@@ -220,8 +333,8 @@ export default function DocumentUploadDialog({ isOpen, onClose, relatedEntity, r
               {!supabaseStorageReady
                 ? 'Set SUPABASE_STORAGE_BUCKET to enable uploads.'
                 : !documentsEnabled
-                ? 'Document records are not available locally yet. Uploads go to Supabase storage only.'
-                : 'AI extraction is not available locally yet.'}
+                  ? 'Document records are not available locally yet. Uploads go to Supabase storage only.'
+                  : 'AI extraction is not available locally yet.'}
             </p>
           </div>
         )}

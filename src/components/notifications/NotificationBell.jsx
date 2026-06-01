@@ -6,7 +6,7 @@ import { Badge } from '@/components/ui/badge';
 import { Bell, X, Check, Eye, Wrench, FileText, CheckCircle2, Calendar, FileCheck } from 'lucide-react';
 import { format, formatDistanceToNow } from 'date-fns';
 import { Link } from 'react-router-dom';
-import { createPageUrl } from '../../utils';
+import { createPageUrl } from '@/utils';
 
 export default function NotificationBell({ user }) {
   const [isOpen, setIsOpen] = useState(false);

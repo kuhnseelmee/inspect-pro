@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { isAdmin } from '@/components/utils/permissions';
 import { useAuth } from '@/contexts/AuthContext';
 import { data as dataClient } from '@/api/dataClient';
 import 'react-big-calendar/lib/css/react-big-calendar.css';
@@ -10,9 +11,9 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Checkbox } from '@/components/ui/checkbox';
 import { Label } from '@/components/ui/label';
 import { AlertCircle, Plus, Filter, Loader2 } from 'lucide-react';
-import MaintenanceCalendar from '../components/maintenance/MaintenanceCalendar';
-import MobileCalendar from '../components/mobile/MobileCalendar';
-import { useMobileDetect } from '../components/mobile/useMobileDetect';
+import MaintenanceCalendar from '@/components/maintenance/MaintenanceCalendar';
+import MobileCalendar from '@/components/mobile/MobileCalendar';
+import { useMobileDetect } from '@/components/mobile/useMobileDetect';
 
 export default function WorkOrderSchedule() {
   const queryClient = useQueryClient();
@@ -47,8 +48,8 @@ export default function WorkOrderSchedule() {
     initialData: []
   });
 
-  const unscheduledWorkOrders = workOrders.filter(wo => 
-    ['approved', 'scheduled'].includes(wo.status) && 
+  const unscheduledWorkOrders = workOrders.filter(wo =>
+    ['approved', 'scheduled'].includes(wo.status) &&
     (!wo.scheduled_date || !wo.assigned_contractor_id)
   );
 
@@ -60,7 +61,7 @@ export default function WorkOrderSchedule() {
     );
   }
 
-  if (user?.user_metadata?.role !== 'admin') {
+  if (!isAdmin(user)) {
     return (
       <div className="min-h-screen bg-[#0a0e14] flex items-center justify-center p-4">
         <Card className="bg-[#151b23] border-[#2d3748]">
@@ -200,8 +201,8 @@ export default function WorkOrderSchedule() {
                     <p className="text-xs text-gray-400 mb-2">{property?.address}</p>
                     <Badge className={
                       wo.priority === 'critical' ? 'bg-red-500/20 text-red-500' :
-                      wo.priority === 'high' ? 'bg-orange-500/20 text-orange-500' :
-                      'bg-blue-500/20 text-blue-500'
+                        wo.priority === 'high' ? 'bg-orange-500/20 text-orange-500' :
+                          'bg-blue-500/20 text-blue-500'
                     }>
                       {wo.priority}
                     </Badge>

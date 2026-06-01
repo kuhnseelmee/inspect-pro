@@ -26,10 +26,10 @@ import {
 } from 'lucide-react';
 import { format } from 'date-fns';
 import { toast } from 'sonner';
-import StaffDetailsDialog from '../components/staff/StaffDetailsDialog';
-import StaffImportPreviewDialog from '../components/staff/StaffImportPreviewDialog';
-import StaffEditDialog from '../components/staff/StaffEditDialog';
-import CreateStaffDialog from '../components/staff/CreateStaffDialog';
+import StaffDetailsDialog from '@/components/staff/StaffDetailsDialog';
+import StaffImportPreviewDialog from '@/components/staff/StaffImportPreviewDialog';
+import StaffEditDialog from '@/components/staff/StaffEditDialog';
+import CreateStaffDialog from '@/components/staff/CreateStaffDialog';
 
 export default function StaffManagement() {
   const { user, loading } = useAuth();

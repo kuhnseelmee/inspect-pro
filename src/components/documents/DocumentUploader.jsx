@@ -33,6 +33,7 @@ export default function DocumentUploader({
   const processingEnabled = dataClient.isFunctionAvailable('processNDISDocument');
   const supabaseStorageReady = isSupabaseStorageConfigured();
   const canUpload = supabaseStorageReady;
+  const ragProxyEnabled = Boolean(import.meta.env.VITE_RAG_PROXY_URL);
 
   const documentTypes = [
     { value: 'ndis_plan', label: 'NDIS Plan' },
@@ -113,6 +114,25 @@ export default function DocumentUploader({
           uploaded_at: new Date().toISOString(),
           access_level: 'admin_only'
         });
+
+        if (ragProxyEnabled) {
+          dataClient.functions.invoke('ragIngestDocument', {
+            document_id: newDocument.id,
+            file_url,
+            file_name: formData.file.name,
+            document_meta: {
+              title: newDocument.title,
+              document_type: newDocument.document_type,
+              uploaded_by: newDocument.uploaded_by,
+              created_date: newDocument.created_date || newDocument.uploaded_at,
+              related_entity_type: newDocument.related_entity_type,
+              related_entity_id: newDocument.related_entity_id,
+            },
+          }).catch((err) => {
+            console.error('RAG ingestion failed:', err);
+            toast.error('RAG indexing failed: ' + err.message);
+          });
+        }
 
         queryClient.invalidateQueries({ queryKey: ['documents', relatedEntityType, relatedEntityId] });
         toast.success('Document uploaded successfully');

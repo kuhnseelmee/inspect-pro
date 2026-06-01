@@ -6,17 +6,17 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
-import { 
-  Shield, 
-  Users, 
-  Search, 
+import {
+  Shield,
+  Users,
+  Search,
   RefreshCw,
   CheckCircle2,
   AlertCircle,
   Loader2
 } from 'lucide-react';
 import { toast } from 'sonner';
-import { getUserRole, getRoleDisplayName, getRoleColor, getRoleDescription } from '../components/utils/permissions';
+import { getUserRole, getRoleDisplayName, getRoleColor, getRoleDescription, isAdmin } from '@/components/utils/permissions';
 
 export default function RoleManagement() {
   const queryClient = useQueryClient();
@@ -25,7 +25,7 @@ export default function RoleManagement() {
 
   // Check if user has permission to manage roles
   const userRole = getUserRole(user);
-  const canManageRoles = user?.user_metadata?.role === 'admin';
+  const canManageRoles = isAdmin(user);
 
   const { data: rolePermissions = [], isLoading: loadingRoles } = useQuery({
     queryKey: ['role-permissions'],
@@ -65,7 +65,7 @@ export default function RoleManagement() {
     }
   });
 
-  const filteredUsers = allUsers.filter(u => 
+  const filteredUsers = allUsers.filter(u =>
     u.full_name?.toLowerCase().includes(searchTerm.toLowerCase()) ||
     u.email?.toLowerCase().includes(searchTerm.toLowerCase())
   );
@@ -207,13 +207,13 @@ export default function RoleManagement() {
                         <div className="grid grid-cols-2 gap-2">
                           {role.permissions && typeof role.permissions === 'object' && Object.entries(role.permissions).map(([resource, perms]) => {
                             if (!perms || typeof perms !== 'object') return null;
-                            
+
                             const enabledPerms = Object.entries(perms)
                               .filter(([, enabled]) => enabled)
                               .map(([perm]) => perm);
-                            
+
                             if (enabledPerms.length === 0) return null;
-                            
+
                             return (
                               <div key={resource} className="bg-[#151b23] p-2 rounded">
                                 <p className="text-gray-300 font-medium capitalize mb-1">
@@ -283,7 +283,7 @@ export default function RoleManagement() {
                       <Badge className={getRoleColor(getUserRole(u))}>
                         {getRoleDisplayName(getUserRole(u))}
                       </Badge>
-                      
+
                       <select
                         value={u.permissions_role || 'standard_user'}
                         onChange={(e) => updateUserRoleMutation.mutate({

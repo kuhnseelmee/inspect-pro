@@ -1,9 +1,9 @@
 import React from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { createPageUrl } from '../../utils';
-import { 
-  LayoutDashboard, 
-  Building2, 
+import { createPageUrl } from '@/utils';
+import {
+  LayoutDashboard,
+  Building2,
   FileCheck2,
   Wrench,
   Menu,
@@ -13,9 +13,20 @@ import { cn } from '@/lib/utils';
 
 export default function BottomNavigation({ user, onMenuClick }) {
   const location = useLocation();
-  
+
   const getNavItems = () => {
-    if (user?.role === 'admin') {
+    // Check both app_metadata and user_metadata
+    const appMetadata = user?.app_metadata || {};
+    const metadata = user?.user_metadata || {};
+
+    // Check all possible locations for role
+    const userRole = appMetadata.role || appMetadata.permissions_role ||
+      metadata.role || metadata.permissions_role ||
+      user?.role || 'basic';
+
+    const accountType = metadata.account_type || user?.account_type;
+
+    if (['admin', 'super_admin', 'org_admin'].includes(userRole)) {
       return [
         { name: 'Dashboard', icon: LayoutDashboard, page: 'Dashboard' },
         { name: 'Properties', icon: Building2, page: 'Properties' },
@@ -23,12 +34,12 @@ export default function BottomNavigation({ user, onMenuClick }) {
         { name: 'Work Orders', icon: Wrench, page: 'WorkOrderDashboard' },
         { name: 'More', icon: Menu, action: 'menu' },
       ];
-    } else if (user?.account_type === 'contractor') {
+    } else if (accountType === 'contractor' || userRole === 'contractor') {
       return [
         { name: 'My Jobs', icon: Wrench, page: 'ContractorPortal' },
         { name: 'More', icon: Menu, action: 'menu' },
       ];
-    } else if (user?.account_type === 'inspector') {
+    } else if (accountType === 'inspector' || userRole === 'inspector') {
       return [
         { name: 'Dashboard', icon: LayoutDashboard, page: 'Dashboard' },
         { name: 'Properties', icon: Building2, page: 'Properties' },
@@ -44,7 +55,7 @@ export default function BottomNavigation({ user, onMenuClick }) {
   };
 
   const navItems = getNavItems();
-  
+
   const isActive = (page) => {
     if (!page) return false;
     return location.pathname.includes(page.toLowerCase());
@@ -63,7 +74,7 @@ export default function BottomNavigation({ user, onMenuClick }) {
         {navItems.map((item) => {
           const Icon = item.icon;
           const active = isActive(item.page);
-          
+
           if (item.action === 'menu') {
             return (
               <button
@@ -76,15 +87,15 @@ export default function BottomNavigation({ user, onMenuClick }) {
               </button>
             );
           }
-          
+
           return (
             <Link
               key={item.name}
               to={createPageUrl(item.page)}
               className={cn(
                 "flex flex-col items-center justify-center gap-1 transition-colors active:bg-[#1a2128]",
-                active 
-                  ? "text-emerald-500" 
+                active
+                  ? "text-emerald-500"
                   : "text-gray-400 hover:text-white"
               )}
             >

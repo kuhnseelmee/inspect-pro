@@ -23,7 +23,16 @@ export default function RAGProcessButton({ document, onProcessComplete }) {
       const { data: result } = await dataClient.functions.invoke('invokeRAG', {
         action: 'ingest',
         document_id: document.id,
-        file_url: document.file_url
+        file_url: document.file_url,
+        file_name: document.file_name,
+        document_meta: {
+          title: document.title,
+          document_type: document.document_type,
+          uploaded_by: document.uploaded_by,
+          created_date: document.created_date || document.uploaded_at,
+          related_entity_type: document.related_entity_type,
+          related_entity_id: document.related_entity_id,
+        },
       });
 
       if (result.success) {

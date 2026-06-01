@@ -9,9 +9,9 @@ import { Search, Loader2, FileText, Calendar, User, TrendingUp, Filter, X, Alert
 import { format } from 'date-fns';
 import { toast } from 'sonner';
 import { Link } from 'react-router-dom';
-import { createPageUrl } from '../../utils';
+import { createPageUrl } from '@/utils';
 import RAGSetupGuide from './RAGSetupGuide';
-import { MobileDatePicker } from '../mobile/MobileDateTimePicker';
+import { MobileDatePicker } from '@/components/mobile/MobileDateTimePicker';
 
 /**
  * Semantic search component using RAG-Anything

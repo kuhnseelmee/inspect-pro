@@ -11,7 +11,7 @@ import {
   AlertCircle
 } from 'lucide-react';
 import { format } from 'date-fns';
-import MobileDialog from '../mobile/MobileDialog';
+import MobileDialog from '@/components/mobile/MobileDialog';
 
 export default function AuditReportView({ isOpen, onClose, audit }) {
   const { data: auditItems = [] } = useQuery({

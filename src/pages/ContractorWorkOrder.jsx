@@ -3,7 +3,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { data as dataClient } from '@/api/dataClient';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Link } from 'react-router-dom';
-import { createPageUrl } from '../utils';
+import { createPageUrl } from '@/utils';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -24,8 +24,8 @@ import {
 } from 'lucide-react';
 import { format } from 'date-fns';
 import { toast } from 'sonner';
-import { useMobileDetect } from '../components/mobile/useMobileDetect';
-import { MobileInput, MobileTextarea } from '../components/mobile/MobileInput';
+import { useMobileDetect } from '@/components/mobile/useMobileDetect';
+import { MobileInput, MobileTextarea } from '@/components/mobile/MobileInput';
 
 export default function ContractorWorkOrder() {
   const urlParams = new URLSearchParams(window.location.search);

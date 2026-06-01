@@ -20,10 +20,10 @@ import {
 } from 'lucide-react';
 import { format } from 'date-fns';
 import { toast } from 'sonner';
-import RunAuditDialog from '../components/compliance/RunAuditDialog';
-import AuditReportView from '../components/compliance/AuditReportView';
-import ComplianceTrendsChart from '../components/compliance/ComplianceTrendsChart';
-import ComplianceChecklistManager from '../components/compliance/ComplianceChecklistManager';
+import RunAuditDialog from '@/components/compliance/RunAuditDialog';
+import AuditReportView from '@/components/compliance/AuditReportView';
+import ComplianceTrendsChart from '@/components/compliance/ComplianceTrendsChart';
+import ComplianceChecklistManager from '@/components/compliance/ComplianceChecklistManager';
 
 export default function ComplianceAudits() {
   const [selectedAudit, setSelectedAudit] = useState(null);

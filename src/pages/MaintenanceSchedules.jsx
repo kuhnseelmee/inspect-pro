@@ -1,20 +1,21 @@
 import React, { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { isAdmin } from '@/components/utils/permissions';
 import { useAuth } from '@/contexts/AuthContext';
 import { data as dataClient } from '@/api/dataClient';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
-import { 
-  Calendar, 
-  Plus, 
-  Search, 
-  Clock, 
-  MapPin, 
-  User, 
-  Repeat, 
-  Edit, 
+import {
+  Calendar,
+  Plus,
+  Search,
+  Clock,
+  MapPin,
+  User,
+  Repeat,
+  Edit,
   Trash2,
   AlertCircle,
   CheckCircle2,
@@ -23,7 +24,7 @@ import {
 } from 'lucide-react';
 import { format } from 'date-fns';
 import { toast } from 'sonner';
-import WorkOrderFormDialog from '../components/workorders/WorkOrderFormDialog';
+import WorkOrderFormDialog from '@/components/workorders/WorkOrderFormDialog';
 
 export default function MaintenanceSchedules() {
   const { user } = useAuth();
@@ -67,7 +68,7 @@ export default function MaintenanceSchedules() {
   });
 
   const toggleScheduleMutation = useMutation({
-    mutationFn: ({ id, status }) => 
+    mutationFn: ({ id, status }) =>
       dataClient.entities.WorkOrder.update(id, { status: status === 'on_hold' ? 'scheduled' : 'on_hold' }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['maintenance-schedules'] });
@@ -110,7 +111,7 @@ export default function MaintenanceSchedules() {
     inspection: '🔍'
   };
 
-  if (user?.user_metadata?.role !== 'admin') {
+  if (!isAdmin(user)) {
     return (
       <div className="min-h-screen bg-[#0a0e14] p-4 md:p-8">
         <div className="max-w-7xl mx-auto">
@@ -210,8 +211,8 @@ export default function MaintenanceSchedules() {
               const isActive = schedule.status !== 'on_hold' && schedule.status !== 'cancelled';
 
               return (
-                <Card 
-                  key={schedule.id} 
+                <Card
+                  key={schedule.id}
                   className={`bg-[#151b23] border-[#2d3748] hover:border-emerald-500/30 transition-all ${!isActive ? 'opacity-60' : ''}`}
                 >
                   <CardContent className="p-6">
@@ -295,9 +296,9 @@ export default function MaintenanceSchedules() {
                         <Button
                           variant="outline"
                           size="sm"
-                          onClick={() => toggleScheduleMutation.mutate({ 
-                            id: schedule.id, 
-                            status: schedule.status 
+                          onClick={() => toggleScheduleMutation.mutate({
+                            id: schedule.id,
+                            status: schedule.status
                           })}
                           className="border-[#2d3748] text-gray-300"
                         >
