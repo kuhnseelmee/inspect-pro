@@ -21,19 +21,14 @@ import {
   ChevronUp
 } from 'lucide-react';
 import { toast } from 'sonner';
-import { format } from 'date-fns';
 
 export default function AIDocumentSuggestions({ document, onApplied }) {
   const queryClient = useQueryClient();
   const [expandedSection, setExpandedSection] = React.useState('classification');
-
-  const aiAnalysis = document.ai_analysis;
-
-  if (!aiAnalysis || aiAnalysis.status !== 'completed') {
-    return null;
-  }
-
-  const { classification, key_information, tag_suggestions } = aiAnalysis;
+  const aiAnalysis = document?.ai_analysis;
+  const classification = aiAnalysis?.classification;
+  const key_information = aiAnalysis?.key_information;
+  const tag_suggestions = aiAnalysis?.tag_suggestions;
 
   const applyClassificationMutation = useMutation({
     mutationFn: async () => {
@@ -82,6 +77,10 @@ export default function AIDocumentSuggestions({ document, onApplied }) {
     if (confidence >= 0.7) return 'text-blue-400 bg-blue-500/20';
     return 'text-amber-400 bg-amber-500/20';
   };
+
+  if (!aiAnalysis || aiAnalysis.status !== 'completed' || !classification) {
+    return null;
+  }
 
   const hasUnappliedClassification = !classification.auto_applied && classification.confidence >= 0.7;
   const hasUnappliedTags = tag_suggestions?.some(t => !document.tags?.includes(t.tag));

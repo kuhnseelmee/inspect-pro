@@ -41,7 +41,7 @@ export default function AIAssistant() {
   const initializeConversation = async () => {
     try {
       // List existing conversations for this agent
-      const conversations = await data.agents.listConversations({
+      const conversations = await dataClient.agents.listConversations({
         agent_name: 'compliance_assistant'
       });
 
@@ -51,7 +51,7 @@ export default function AIAssistant() {
         setConversationId(recent.id);
         setMessages(recent.messages || []);
       } else {
-        const newConv = await data.agents.createConversation({
+        const newConv = await dataClient.agents.createConversation({
           agent_name: 'compliance_assistant',
           metadata: {
             name: 'Compliance Assistant Session',
@@ -69,7 +69,7 @@ export default function AIAssistant() {
   useEffect(() => {
     if (!conversationId) return;
 
-    const unsubscribe = data.agents.subscribeToConversation(conversationId, (data) => {
+    const unsubscribe = dataClient.agents.subscribeToConversation(conversationId, (data) => {
       setMessages(data.messages || []);
       setIsSending(false);
     });
@@ -89,9 +89,9 @@ export default function AIAssistant() {
     setInputMessage('');
 
     try {
-      const conversation = await data.agents.getConversation(conversationId);
+      const conversation = await dataClient.agents.getConversation(conversationId);
 
-      await data.agents.addMessage(conversation, {
+      await dataClient.agents.addMessage(conversation, {
         role: 'user',
         content: messageText
       });
@@ -111,7 +111,7 @@ export default function AIAssistant() {
 
   const startNewConversation = async () => {
     try {
-      const newConv = await data.agents.createConversation({
+      const newConv = await dataClient.agents.createConversation({
         agent_name: 'compliance_assistant',
         metadata: {
           name: `Session ${new Date().toLocaleDateString()}`,

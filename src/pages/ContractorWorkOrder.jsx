@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { useAuth } from '@/contexts/AuthContext';
 import { data as dataClient } from '@/api/dataClient';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
@@ -39,13 +39,8 @@ export default function ContractorWorkOrder() {
   const [actualCost, setActualCost] = useState('');
   const [uploadingPhotos, setUploadingPhotos] = useState(false);
 
-  useEffect(() => {
-    if (user) {
-      loadContractorProfile();
-    }
-  }, [user]);
-
-  const loadContractorProfile = async () => {
+  const loadContractorProfile = useCallback(async () => {
+    if (!user) return;
     try {
       const staffList = await dataClient.entities.Staff.filter({ 
         user_id: user.id,
@@ -57,7 +52,13 @@ export default function ContractorWorkOrder() {
     } catch (error) {
       console.error('Failed to load contractor profile:', error);
     }
-  };
+  }, [user]);
+
+  useEffect(() => {
+    if (user) {
+      loadContractorProfile();
+    }
+  }, [user, loadContractorProfile]);
 
   const { data: workOrder, isLoading } = useQuery({
     queryKey: ['workOrder', workOrderId],

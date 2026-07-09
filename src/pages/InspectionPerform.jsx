@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { data as dataClient } from '@/api/dataClient';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Card, CardContent } from '@/components/ui/card';
@@ -103,9 +103,58 @@ export default function InspectionPerform() {
     };
   }, []);
 
+  const loadInspectionData = useCallback(async () => {
+    console.log('Loading inspection data...', { template, inspection });
+    
+    if (!template || !template.areas) {
+      console.log('Template not ready:', template);
+      return;
+    }
+
+    try {
+      const draft = await offlineStorage.getDraftInspection(inspectionId);
+      if (draft && draft.length > 0) {
+        console.log('Loaded draft with', draft.length, 'areas');
+        setAreasData(draft);
+        setDataLoaded(true);
+        toast.info('Loaded saved draft');
+        return;
+      }
+
+      if (inspection?.areas_data && inspection.areas_data.length > 0) {
+        console.log('Loaded existing inspection data with', inspection.areas_data.length, 'areas');
+        setAreasData(inspection.areas_data);
+        setDataLoaded(true);
+      } else {
+        console.log('Creating new inspection data from template');
+        const newAreasData = template.areas.map(area => ({
+          area_name: area.name,
+          items: area.items.map(item => ({
+            item_name: item.name,
+            condition: null,
+            rating: 3,
+            notes: '',
+            photos: [],
+            ai_suggestions: null
+          }))
+        }));
+        console.log('Created', newAreasData.length, 'areas');
+        setAreasData(newAreasData);
+        setDataLoaded(true);
+      }
+
+      const photos = await offlineStorage.getOfflinePhotos(inspectionId);
+      setOfflinePhotos(photos);
+    } catch (error) {
+      console.error('Error loading inspection data:', error);
+      toast.error('Failed to load inspection data: ' + error.message);
+      setDataLoaded(true);
+    }
+  }, [inspection, inspectionId, template]);
+
   useEffect(() => {
     loadInspectionData();
-  }, [template, inspection, inspectionId]);
+  }, [loadInspectionData]);
 
   // Load historical inspections for comparison
   useEffect(() => {
@@ -153,59 +202,7 @@ export default function InspectionPerform() {
         setCurrentItemIndex(newItemIndex);
       }
     }
-  }, [areasData]);
-
-  const loadInspectionData = async () => {
-    console.log('Loading inspection data...', { template, inspection });
-    
-    if (!template || !template.areas) {
-      console.log('Template not ready:', template);
-      return;
-    }
-
-    try {
-      // Try to load from draft first
-      const draft = await offlineStorage.getDraftInspection(inspectionId);
-      if (draft && draft.length > 0) {
-        console.log('Loaded draft with', draft.length, 'areas');
-        setAreasData(draft);
-        setDataLoaded(true);
-        toast.info('Loaded saved draft');
-        return;
-      }
-
-      // Otherwise use inspection data or create new
-      if (inspection?.areas_data && inspection.areas_data.length > 0) {
-        console.log('Loaded existing inspection data with', inspection.areas_data.length, 'areas');
-        setAreasData(inspection.areas_data);
-        setDataLoaded(true);
-      } else {
-        console.log('Creating new inspection data from template');
-        const newAreasData = template.areas.map(area => ({
-          area_name: area.name,
-          items: area.items.map(item => ({
-            item_name: item.name,
-            condition: null,
-            rating: 3,
-            notes: '',
-            photos: [],
-            ai_suggestions: null
-          }))
-        }));
-        console.log('Created', newAreasData.length, 'areas');
-        setAreasData(newAreasData);
-        setDataLoaded(true);
-      }
-
-      // Load offline photos
-      const photos = await offlineStorage.getOfflinePhotos(inspectionId);
-      setOfflinePhotos(photos);
-    } catch (error) {
-      console.error('Error loading inspection data:', error);
-      toast.error('Failed to load inspection data: ' + error.message);
-      setDataLoaded(true); // Set to true to stop loading spinner
-    }
-  };
+  }, [areasData, currentAreaIndex, currentItemIndex]);
 
   const updateMutation = useMutation({
     mutationFn: (data) => dataClient.entities.Inspection.update(inspectionId, data),

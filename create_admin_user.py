@@ -13,12 +13,13 @@ logger = logging.getLogger(__name__)
 
 # Supabase Config
 url: str = os.environ.get("VITE_SUPABASE_URL")
-key: str = os.environ.get("VITE_SUPABASE_SERVICE_ROLE_KEY") # Use Service Role Key for Admin tasks
+key: str = os.environ.get("VITE_SUPABASE_SERVICE_ROLE_KEY") or os.environ.get("SUPABASE_SERVICE_ROLE_KEY")
 
-if not key:
-    # Fallback to hardcoded service role key if in local dev environment and not in .env
-    # WARNING: Only for local dev.
-    key = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6InNlcnZpY2Vfcm9sZSIsImV4cCI6MTk4MzgxMjk5Nn0.EMJg9CP2Q_ojs7W-mSoktH3f-l0451_23B3bZ7m-M6s" 
+if not url or not key:
+    raise RuntimeError(
+        "Missing Supabase credentials. Set VITE_SUPABASE_URL and VITE_SUPABASE_SERVICE_ROLE_KEY "
+        "(or SUPABASE_SERVICE_ROLE_KEY for non-Vite usage) before running this script."
+    )
 
 supabase: Client = create_client(url, key)
 

@@ -4,6 +4,7 @@ import { Toaster } from "@/components/ui/toaster"
 import { Toaster as SonnerToaster } from 'sonner'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { AuthProvider } from '@/contexts/AuthContext'
+import { SignalLedgerProvider } from '@/contexts/SignalLedgerContext'
 import ErrorBoundary from '@/components/ErrorBoundary'
 
 // Create a query client
@@ -21,9 +22,11 @@ function App() {
     <ErrorBoundary>
       <QueryClientProvider client={queryClient}>
         <AuthProvider>
-          <ErrorBoundary showDetails={import.meta.env.DEV}>
-            <Pages />
-          </ErrorBoundary>
+          <SignalLedgerProvider>
+            <ErrorBoundary showDetails={import.meta.env.DEV}>
+              <Pages />
+            </ErrorBoundary>
+          </SignalLedgerProvider>
           <Toaster />
           <SonnerToaster position="top-right" />
         </AuthProvider>

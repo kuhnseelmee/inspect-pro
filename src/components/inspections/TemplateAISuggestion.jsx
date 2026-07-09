@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { data as dataClient } from '@/api/dataClient';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -11,13 +11,7 @@ export default function TemplateAISuggestion({ propertyType, propertyId, onSelec
   const [isLoading, setIsLoading] = useState(false);
   const [isDismissed, setIsDismissed] = useState(false);
 
-  useEffect(() => {
-    if (propertyType && !currentTemplateId && !isDismissed) {
-      fetchSuggestions();
-    }
-  }, [propertyType, propertyId, currentTemplateId]);
-
-  const fetchSuggestions = async () => {
+  const fetchSuggestions = useCallback(async () => {
     setIsLoading(true);
     try {
       // Get all available templates
@@ -107,7 +101,13 @@ Provide recommendations with confidence scores and specific reasoning.`,
     } finally {
       setIsLoading(false);
     }
-  };
+  }, [propertyId, propertyType]);
+
+  useEffect(() => {
+    if (propertyType && !currentTemplateId && !isDismissed) {
+      fetchSuggestions();
+    }
+  }, [currentTemplateId, fetchSuggestions, isDismissed, propertyType]);
 
   if (isDismissed || currentTemplateId || suggestions.length === 0) {
     return null;

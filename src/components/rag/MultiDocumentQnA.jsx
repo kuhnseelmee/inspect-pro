@@ -5,7 +5,6 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
-import { Textarea } from '@/components/ui/textarea';
 import { 
   Send, 
   Loader2, 
@@ -14,9 +13,7 @@ import {
   Quote,
   Save,
   Download,
-  Trash2,
   Pin,
-  PinOff,
   BookOpen,
   MessageSquare,
   AlertCircle,
@@ -29,7 +26,7 @@ import { toast } from 'sonner';
 import { format } from 'date-fns';
 import ReactMarkdown from 'react-markdown';
 
-export default function MultiDocumentQnA({ selectedDocuments, onClose }) {
+export default function MultiDocumentQnA({ selectedDocuments, onClose: _onClose }) {
   const queryClient = useQueryClient();
   const [question, setQuestion] = useState('');
   const [conversation, setConversation] = useState([]);
@@ -92,22 +89,6 @@ export default function MultiDocumentQnA({ selectedDocuments, onClose }) {
       queryClient.invalidateQueries({ queryKey: ['qa-sessions'] });
       setShowSaveDialog(false);
       toast.success('Session saved');
-    }
-  });
-
-  const deleteSessionMutation = useMutation({
-    mutationFn: (id) => dataClient.entities.QASession.delete(id),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['qa-sessions'] });
-      toast.success('Session deleted');
-    }
-  });
-
-  const pinSessionMutation = useMutation({
-    mutationFn: ({ id, isPinned }) => 
-      dataClient.entities.QASession.update(id, { is_pinned: !isPinned }),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['qa-sessions'] });
     }
   });
 

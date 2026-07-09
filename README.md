@@ -16,4 +16,4 @@ npm run dev
 npm run build
 ```
 
-Set `SUPABASE_URL` and `SUPABASE_ANON_KEY` in `.env` before running.
+Set `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` in `.env` before running.

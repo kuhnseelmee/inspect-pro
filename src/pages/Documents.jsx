@@ -236,7 +236,8 @@ export default function Documents() {
       if (days <= 7) return { label: 'Expires Soon', color: 'text-orange-500', bg: 'bg-orange-500/10', icon: Clock };
       if (days <= 30) return { label: 'Expiring', color: 'text-amber-500', bg: 'bg-amber-500/10', icon: Clock };
       return { label: 'Valid', color: 'text-green-500', bg: 'bg-green-500/10', icon: CheckCircle2 };
-    } catch {
+    } catch (error) {
+      console.debug('Failed to parse expiry date', error);
       return null;
     }
   };
@@ -802,7 +803,9 @@ export default function Documents() {
                                             </div>
                                           );
                                         }
-                                      } catch { }
+                                      } catch (error) {
+                                        console.debug('Failed to format uploaded date', error);
+                                      }
                                       return null;
                                     })()}
                                     {doc.expiry_date && (() => {
@@ -816,7 +819,9 @@ export default function Documents() {
                                             </div>
                                           );
                                         }
-                                      } catch { }
+                                      } catch (error) {
+                                        console.debug('Failed to format expiry date', error);
+                                      }
                                       return null;
                                     })()}
                                     {doc.uploaded_by && (

@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { useAuth } from '@/contexts/AuthContext';
 import { data as dataClient } from '@/api/dataClient';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
@@ -55,11 +55,7 @@ export default function ContractorPortal() {
   const [uploadingPhoto, setUploadingPhoto] = useState(false);
   const { isMobile } = useMobileDetect();
 
-  useEffect(() => {
-    loadContractorProfile();
-  }, [user]);
-
-  const loadContractorProfile = async () => {
+  const loadContractorProfile = useCallback(async () => {
     if (!user) return;
     
     try {
@@ -91,7 +87,11 @@ export default function ContractorPortal() {
       setContractorProfile({ staff_name: user?.user_metadata?.full_name || 'Contractor' });
       toast.error('Failed to load profile');
     }
-  };
+  }, [user]);
+
+  useEffect(() => {
+    loadContractorProfile();
+  }, [loadContractorProfile]);
 
   const { data: assignedWorkOrders = [], isLoading } = useQuery({
     queryKey: ['contractor-workorders', contractorProfile?.id],

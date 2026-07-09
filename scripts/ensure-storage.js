@@ -1,3 +1,4 @@
+/* global process */
 import { createClient } from '@supabase/supabase-js';
 import fs from 'fs';
 import path from 'path';
@@ -50,7 +51,7 @@ async function ensureBucket() {
         console.log(`Bucket '${bucketName}' already exists.`);
     } else {
         console.log(`Bucket '${bucketName}' not found. Creating...`);
-        const { data, error } = await supabase.storage.createBucket(bucketName, {
+        const { error } = await supabase.storage.createBucket(bucketName, {
             public: true,
             fileSizeLimit: 52428800 // 50MB
         });

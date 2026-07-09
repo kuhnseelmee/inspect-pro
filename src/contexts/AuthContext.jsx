@@ -3,6 +3,7 @@ import React, { createContext, useContext, useEffect, useState, useCallback, use
 import { supabase } from '@/lib/supabase';
 import { setCurrentOrgId } from '@/api/dataClient';
 import { buildAuthzContext } from '@/lib/authz';
+import { setSignalLedgerScope } from '@/api/signalLedgerClient';
 
 const AuthContext = createContext({});
 
@@ -39,13 +40,16 @@ export function AuthProvider({ children }) {
         // Set org context in client state only
         // Database RLS will handle org filtering automatically
         setCurrentOrgId(profile.org_id);
+        setSignalLedgerScope({ userId, orgId: profile.org_id });
         console.log('✅ Org context set:', profile.org_id);
       } else {
         console.warn('No org_id found in profile for user:', userId);
+        setSignalLedgerScope({ userId, orgId: null });
       }
     } catch (error) {
       console.warn('Failed to get user profile for org context (non-critical):', error.message);
       // Don't block login if org context fails
+      setSignalLedgerScope({ userId, orgId: null });
     }
   }, [loadUserProfile]);
 
@@ -89,6 +93,7 @@ export function AuthProvider({ children }) {
         // Clear org context on logout
         setProfile(null);
         setCurrentOrgId(null);
+        setSignalLedgerScope({ userId: null, orgId: null });
       }
 
       setLoading(false);
@@ -123,6 +128,8 @@ export function AuthProvider({ children }) {
     if (error) throw error;
     setUser(null);
     setSession(null);
+    setCurrentOrgId(null);
+    setSignalLedgerScope({ userId: null, orgId: null });
   }, []);
 
   const resetPassword = useCallback(async (email) => {

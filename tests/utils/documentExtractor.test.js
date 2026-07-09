@@ -1,3 +1,4 @@
+/* global describe, it, expect */
 // tests/utils/documentExtractor.test.js
 import { extractDocumentContent, extractFieldsFromDocument } from '@/utils/documentExtractor';
 

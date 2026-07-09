@@ -2,8 +2,6 @@
 // Copy and paste this into your browser console when logged into the app
 
 (async function updateUserToAdmin() {
-  const email = 'ray@ammacare.com.au';
-  
   try {
     console.log('Attempting to update user to admin...');
     

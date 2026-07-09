@@ -27,6 +27,17 @@ export default function Templates() {
   const [versionHistoryTemplate, setVersionHistoryTemplate] = useState(null);
   const { user } = useAuth();
   const queryClient = useQueryClient();
+  const deleteMutation = useMutation({
+    mutationFn: (id) => dataClient.entities.InspectionTemplate.delete(id),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['templates'] });
+      toast.success('Template deleted successfully');
+    },
+    onError: (error) => {
+      console.error('Failed to delete template:', error);
+      toast.error('Failed to delete template: ' + error.message);
+    }
+  });
 
   const { data: templates = [], isLoading } = useQuery({
     queryKey: ['templates'],
@@ -51,18 +62,6 @@ export default function Templates() {
       </div>
     );
   }
-
-  const deleteMutation = useMutation({
-    mutationFn: (id) => dataClient.entities.InspectionTemplate.delete(id),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['templates'] });
-      toast.success('Template deleted successfully');
-    },
-    onError: (error) => {
-      console.error('Failed to delete template:', error);
-      toast.error('Failed to delete template: ' + error.message);
-    }
-  });
 
   const filteredTemplates = templates.filter(template =>
     template.name?.toLowerCase().includes(searchTerm.toLowerCase()) ||

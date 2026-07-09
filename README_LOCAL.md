@@ -12,8 +12,8 @@ This project runs locally using a Supabase local stack (Postgres + Auth + Storag
 
 Copy `.env.example` to `.env` and set:
 
-- `SUPABASE_URL` (from `supabase start` output)
-- `SUPABASE_ANON_KEY` (from `supabase start` output)
+- `VITE_SUPABASE_URL` (from `supabase start` output)
+- `VITE_SUPABASE_ANON_KEY` (from `supabase start` output)
 - Optional: `SUPABASE_STORAGE_BUCKET` (default `Documents`)
 - Optional: `VITE_USE_DSPY_SERVICE=true` to enable form extraction via DSPy
 - Optional: `DSPY_SERVICE_URL` (DSPy service base URL, e.g. `http://localhost:8000`)
@@ -21,7 +21,7 @@ Copy `.env.example` to `.env` and set:
 - Optional: `VITE_RAG_GLOBAL_INDEX_ID` (global index id, defaults to `global`)
 
 Notes:
-- The frontend supports both `SUPABASE_*` and legacy `VITE_SUPABASE_*` env vars.
+- The frontend reads `VITE_SUPABASE_*` env vars.
 - Do not add any Base44 credentials or endpoints.
 
 ## Start Supabase

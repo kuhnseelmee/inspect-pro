@@ -3,7 +3,6 @@ import { useAuth } from '@/contexts/AuthContext';
 import { data as dataClient } from '@/api/dataClient';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Badge } from '@/components/ui/badge';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { 
   Settings, 
@@ -500,17 +499,17 @@ export default function MaintenanceSettings() {
             <div className="pt-4 border-t border-[#2d3748]">
               <p className="font-medium text-white mb-2">Cron Configuration:</p>
               <div className="bg-[#0a0e14] p-3 rounded-lg border border-[#2d3748] font-mono text-xs">
-                <p className="text-gray-500">// Notification Check (Daily at 8 AM)</p>
+                <p className="text-gray-500">Notification Check (Daily at 8 AM)</p>
                 <p className="text-emerald-400">POST https://your-app.data.app/api/functions/checkMaintenanceNotifications</p>
-                <p className="text-gray-500 mt-2">// Instance Generation (Daily at 2 AM)</p>
+                <p className="text-gray-500 mt-2">Instance Generation (Daily at 2 AM)</p>
                 <p className="text-emerald-400">POST https://your-app.data.app/api/functions/ensureRecurringInstances</p>
-                <p className="text-gray-500 mt-2">// Document Expiry Check (Daily at 9 AM)</p>
+                <p className="text-gray-500 mt-2">Document Expiry Check (Daily at 9 AM)</p>
                 <p className="text-emerald-400">POST https://your-app.data.app/api/functions/checkDocumentExpiry</p>
-                <p className="text-gray-500 mt-2">// Lease Renewal Check (Daily at 7 AM)</p>
+                <p className="text-gray-500 mt-2">Lease Renewal Check (Daily at 7 AM)</p>
                 <p className="text-emerald-400">POST https://your-app.data.app/api/functions/checkLeaseRenewals</p>
-                <p className="text-gray-500 mt-2">// Entry Notice Reminder Check (Daily at 8 AM)</p>
+                <p className="text-gray-500 mt-2">Entry Notice Reminder Check (Daily at 8 AM)</p>
                 <p className="text-teal-400">POST https://your-app.data.app/api/functions/checkEntryNoticeReminders</p>
-                <p className="text-gray-500 mt-2">// Headers</p>
+                <p className="text-gray-500 mt-2">Headers</p>
                 <p className="text-blue-400">X-API-Key: your-api-key</p>
               </div>
             </div>

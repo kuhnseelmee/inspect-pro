@@ -1,4 +1,5 @@
 import { uploadFileToSupabaseStorage } from '@/utils/supabaseStorage';
+import { createSignalLedgerIntegration } from '@/api/signalLedgerClient';
 
 // Import modules
 import {
@@ -112,7 +113,8 @@ export const data = {
     {
       Core: createIntegrationProxy('integrations.Core', {
         UploadFile: async ({ file }) => uploadFileToSupabaseStorage({ file }),
-      })
+      }),
+      SignalLedger: createSignalLedgerIntegration(),
     },
     {
       get(target, prop) {

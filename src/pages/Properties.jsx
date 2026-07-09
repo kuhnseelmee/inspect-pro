@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { useQuery } from '@tanstack/react-query';
 import { useAuth } from '@/contexts/AuthContext';
 import { data as dataClient } from '@/api/dataClient';
 import { isAdmin, isInspector } from '@/components/utils/permissions';
@@ -37,14 +37,6 @@ export default function Properties() {
   const [searchTerm, setSearchTerm] = useState('');
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [selectedProperty, setSelectedProperty] = useState(null);
-  const queryClient = useQueryClient();
-
-  const handleRefresh = async () => {
-    if (!isMobile) return;
-    setIsRefreshing(true);
-    await queryClient.invalidateQueries({ queryKey: ['properties'] });
-    setTimeout(() => setIsRefreshing(false), 500);
-  };
 
   const {
     data: properties = [],

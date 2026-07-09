@@ -219,7 +219,6 @@ export default function TemplateImprovements() {
             <Button
               onClick={() => {
                 setAnalysis(null);
-                setSelectedFile(null);
               }}
               variant="outline"
               size="sm"

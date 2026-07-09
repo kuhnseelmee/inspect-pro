@@ -28,6 +28,7 @@ const Home = lazy(() => import("@/pages/Home"));
 const InspectionPerform = lazy(() => import("@/pages/InspectionPerform"));
 const InspectionReport = lazy(() => import("@/pages/InspectionReport"));
 const Inspections = lazy(() => import("@/pages/Inspections"));
+const Integrations = lazy(() => import("@/pages/Integrations"));
 const LeaseDetails = lazy(() => import("@/pages/LeaseDetails"));
 const LeaseManagement = lazy(() => import("@/pages/LeaseManagement"));
 const MaintenanceMonitoring = lazy(() => import("@/pages/MaintenanceMonitoring"));
@@ -87,6 +88,7 @@ export const PAGE_NAMES = [
   'InspectionPerform',
   'InspectionReport',
   'Inspections',
+  'Integrations',
   'LeaseDetails',
   'LeaseManagement',
   'MaintenanceMonitoring',
@@ -147,6 +149,7 @@ export const routeConfig = [
   { path: "/inspectionperform", element: InspectionPerform },
   { path: "/inspectionreport", element: InspectionReport },
   { path: "/inspections", element: Inspections },
+  { path: "/integrations", element: Integrations },
   { path: "/leasedetails", element: LeaseDetails },
   { path: "/leasemanagement", element: LeaseManagement },
   { path: "/maintenancemonitoring", element: MaintenanceMonitoring },

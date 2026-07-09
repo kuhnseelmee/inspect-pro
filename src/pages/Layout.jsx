@@ -52,6 +52,22 @@ export default function Layout({ children, currentPageName }) {
   const { user, loading, signOut, authz } = useAuth();
   const [mobileMenuOpen, setMobileMenuOpen] = React.useState(false);
   const [openSections, setOpenSections] = React.useState({});
+  const integrationsNavItem = { name: 'Integrations', icon: LinkIcon, page: 'Integrations' };
+
+  const addIntegrationsNavItem = (items = []) => {
+    if (!items.some((item) => item.page === 'Settings')) {
+      return items;
+    }
+
+    if (items.some((item) => item.page === 'Integrations')) {
+      return items;
+    }
+
+    const nextItems = [...items];
+    const settingsIndex = nextItems.findIndex((item) => item.page === 'Settings');
+    nextItems.splice(settingsIndex + 1, 0, integrationsNavItem);
+    return nextItems;
+  };
 
   const handleLogout = async () => {
     try {
@@ -482,6 +498,13 @@ export default function Layout({ children, currentPageName }) {
   };
 
   const navigation = getNavigation();
+  const normalizedNavigation = {
+    single: addIntegrationsNavItem(navigation.single || []),
+    sections: (navigation.sections || []).map((section) => ({
+      ...section,
+      items: addIntegrationsNavItem(section.items || []),
+    })),
+  };
 
   if (loading) {
     return (
@@ -562,7 +585,7 @@ export default function Layout({ children, currentPageName }) {
 
           <nav className="flex-1 px-3 py-6 space-y-2 overflow-y-auto">
             {/* Single items without grouping */}
-            {navigation.single?.map((item) => {
+            {normalizedNavigation.single?.map((item) => {
               const isActive = currentPageName === item.page;
               return (
                 <Link
@@ -580,7 +603,7 @@ export default function Layout({ children, currentPageName }) {
             })}
 
             {/* Grouped sections with accordion */}
-            {navigation.sections?.map((section) => {
+            {normalizedNavigation.sections?.map((section) => {
               const hasActiveItem = section.items.some(item => item.page === currentPageName);
               const sectionKey = section.name;
               const isOpen = openSections[sectionKey] !== undefined ? openSections[sectionKey] : hasActiveItem;
@@ -655,7 +678,7 @@ export default function Layout({ children, currentPageName }) {
           <aside className="fixed inset-y-0 left-0 w-64 bg-[#151b23] border-r border-[#2d3748] flex flex-col" onClick={(e) => e.stopPropagation()}>
             <nav className="flex-1 px-3 py-6 space-y-2 mt-16 overflow-y-auto pb-8">
               {/* Single items */}
-              {navigation.single?.map((item) => {
+              {normalizedNavigation.single?.map((item) => {
                 const isActive = currentPageName === item.page;
                 return (
                   <Link
@@ -674,7 +697,7 @@ export default function Layout({ children, currentPageName }) {
               })}
 
               {/* Grouped sections */}
-              {navigation.sections?.map((section) => {
+              {normalizedNavigation.sections?.map((section) => {
                 const hasActiveItem = section.items.some(item => item.page === currentPageName);
                 const sectionKey = section.name;
                 const isOpen = openSections[sectionKey] !== undefined ? openSections[sectionKey] : hasActiveItem;

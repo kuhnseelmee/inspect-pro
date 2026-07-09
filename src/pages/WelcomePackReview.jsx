@@ -5,7 +5,6 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { createPageUrl } from '@/utils';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
@@ -19,13 +18,8 @@ import {
   Building2,
   FileCheck2,
   Phone,
-  Mail,
-  Calendar,
-  DollarSign,
-  Edit,
   Play,
-  Eye,
-  Database
+  Eye
 } from 'lucide-react';
 import MigrateContactsButton from '@/components/welcomepack/MigrateContactsButton';
 import { toast } from 'sonner';
@@ -35,7 +29,6 @@ export default function WelcomePackReview() {
   const { user } = useAuth();
   const queryClient = useQueryClient();
   const [selectedExtract, setSelectedExtract] = useState(null);
-  const [editDialog, setEditDialog] = useState(null);
   const [pdfViewDialog, setPdfViewDialog] = useState(null);
 
   const { data: extracts = [], isLoading } = useQuery({
@@ -52,20 +45,6 @@ export default function WelcomePackReview() {
     initialData: []
   });
 
-  const extractMutation = useMutation({
-    mutationFn: async (documentId) => {
-      const response = await dataClient.functions.invoke('extractWelcomePack', { document_id: documentId });
-      return response.data;
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['welcome-pack-extracts'] });
-      toast.success('Extraction complete');
-    },
-    onError: (error) => {
-      toast.error('Extraction failed: ' + error.message);
-    }
-  });
-
   const processMutation = useMutation({
     mutationFn: async ({ extractId, overrides }) => {
       const response = await dataClient.functions.invoke('processWelcomePack', { 
@@ -74,7 +53,7 @@ export default function WelcomePackReview() {
       });
       return response.data;
     },
-    onSuccess: (data) => {
+    onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['welcome-pack-extracts'] });
       queryClient.invalidateQueries({ queryKey: ['participants'] });
       toast.success('Welcome pack processed successfully');
@@ -379,8 +358,7 @@ function ExtractCard({ extract, documents, onReview, onViewPDF, readonly = false
   );
 }
 
-function ReviewDialog({ extract, document, onApprove, onReject, onClose, isProcessing, readonly = false }) {
-  const [overrides, setOverrides] = useState({});
+function ReviewDialog({ extract, onApprove, onReject, onClose, isProcessing, readonly = false }) {
 
   return (
     <Dialog open={true} onOpenChange={onClose}>
@@ -539,7 +517,7 @@ function ReviewDialog({ extract, document, onApprove, onReject, onClose, isProce
               Reject
             </Button>
             <Button
-              onClick={() => onApprove(overrides)}
+              onClick={() => onApprove({})}
               disabled={isProcessing}
               className="bg-emerald-500 hover:bg-emerald-600"
             >

@@ -1,22 +1,19 @@
-import React, { useState, useEffect, useMemo } from 'react';
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import React, { useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
 import { isAdmin } from '@/components/utils/permissions';
 import { useAuth } from '@/contexts/AuthContext';
 import { data as dataClient } from '@/api/dataClient';
 import 'react-big-calendar/lib/css/react-big-calendar.css';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Checkbox } from '@/components/ui/checkbox';
-import { Label } from '@/components/ui/label';
-import { AlertCircle, Plus, Filter, Loader2 } from 'lucide-react';
+import { AlertCircle, Loader2 } from 'lucide-react';
 import MaintenanceCalendar from '@/components/maintenance/MaintenanceCalendar';
 import MobileCalendar from '@/components/mobile/MobileCalendar';
 import { useMobileDetect } from '@/components/mobile/useMobileDetect';
 
 export default function WorkOrderSchedule() {
-  const queryClient = useQueryClient();
   const { user, loading } = useAuth();
   const [selectedContractor, setSelectedContractor] = useState('all');
   const [selectedProperty, setSelectedProperty] = useState('all');
@@ -27,12 +24,6 @@ export default function WorkOrderSchedule() {
   const { data: workOrders = [] } = useQuery({
     queryKey: ['workOrders'],
     queryFn: () => dataClient.entities.WorkOrder.list('-created_date'),
-    initialData: []
-  });
-
-  const { data: inspections = [] } = useQuery({
-    queryKey: ['inspections'],
-    queryFn: () => dataClient.entities.Inspection.list('-scheduled_date'),
     initialData: []
   });
 

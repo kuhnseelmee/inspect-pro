@@ -1,49 +1,7 @@
 // tests/api/extractFormData.test.js
-import { vi, describe, it, expect, beforeEach } from 'vitest';
-
-// Mock the utility functions
-vi.mock('@/utils/documentExtractor', () => ({
-  extractDocumentContent: vi.fn()
-}));
-
-vi.mock('@/utils/templateMatcher', () => ({
-  matchContractTemplate: vi.fn()
-}));
-
-vi.mock('@/utils/fieldExtractor', () => ({
-  extractContractFields: vi.fn()
-}));
-
-vi.mock('@/utils/dataValidator', () => ({
-  validateContractData: vi.fn()
-}));
-
-vi.mock('@/utils/entityUpdater', () => ({
-  updateContractEntities: vi.fn()
-}));
-
-// Mock supabase
-vi.mock('@/lib/supabase', () => ({
-  supabase: {
-    from: vi.fn(() => ({
-      update: vi.fn(() => ({
-        eq: vi.fn(() => ({
-          select: vi.fn(() => ({
-            maybeSingle: vi.fn()
-          }))
-        }))
-      }))
-    }))
-  }
-}));
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { data } from '@/api/dataClient';
-import { extractDocumentContent } from '@/utils/documentExtractor';
-import { matchContractTemplate } from '@/utils/templateMatcher';
-import { extractContractFields } from '@/utils/fieldExtractor';
-import { validateContractData } from '@/utils/dataValidator';
-import { updateContractEntities } from '@/utils/entityUpdater';
-import { supabase } from '@/lib/supabase';
 
 describe('extractFormData', () => {
   beforeEach(() => {

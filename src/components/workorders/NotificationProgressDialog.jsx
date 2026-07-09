@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { CheckCircle2, XCircle, Loader2, Mail, AlertCircle } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
@@ -15,13 +15,7 @@ export default function NotificationProgressDialog({ isOpen, onClose, workOrderI
   const [complete, setComplete] = useState(false);
   const [finalResult, setFinalResult] = useState(null);
 
-  useEffect(() => {
-    if (isOpen && workOrderId) {
-      sendNotifications();
-    }
-  }, [isOpen, workOrderId]);
-
-  const sendNotifications = async () => {
+  const sendNotifications = useCallback(async () => {
     setComplete(false);
     
     // Simulate real-time progress (the backend sends all at once, but we show progress)
@@ -75,7 +69,13 @@ export default function NotificationProgressDialog({ isOpen, onClose, workOrderI
       });
       setComplete(true);
     }
-  };
+  }, [workOrderId, onComplete]);
+
+  useEffect(() => {
+    if (isOpen && workOrderId) {
+      sendNotifications();
+    }
+  }, [isOpen, workOrderId, sendNotifications]);
 
   const getErrorMessage = (errors, recipientType) => {
     if (!errors || errors.length === 0) return 'No recipients found';

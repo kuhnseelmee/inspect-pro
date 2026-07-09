@@ -1,3 +1,4 @@
+/* global describe, it, expect */
 // tests/utils/fieldExtractor.test.js
 import { extractContractFields } from '@/utils/fieldExtractor';
 

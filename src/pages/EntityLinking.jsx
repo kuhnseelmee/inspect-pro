@@ -778,6 +778,7 @@ export default function EntityLinking() {
           <CreateParticipantDialog
             entity={createEntityDialog}
             onClose={() => setCreateEntityDialog(null)}
+            user={user}
             onCreated={() => {
               queryClient.invalidateQueries({ queryKey: ['participants'] });
               setCreateEntityDialog(null);
@@ -803,6 +804,11 @@ export default function EntityLinking() {
 // Manual Link Dialog Component
 function ManualLinkDialog({ entity, participants, staff, properties, providers, contacts, onClose, onLink }) {
   const queryClient = useQueryClient();
+  const { data: customEntities = [] } = useQuery({
+    queryKey: ['custom-entities'],
+    queryFn: () => dataClient.entities.CustomEntity.list(),
+    initialData: []
+  });
   const { data: generalContacts = [] } = useQuery({
     queryKey: ['general-contacts'],
     queryFn: () => dataClient.entities.Contact.list(),
@@ -850,11 +856,6 @@ function ManualLinkDialog({ entity, participants, staff, properties, providers, 
       }));
     }
     if (entityType === 'CustomEntity') {
-      const { data: customEntities = [] } = useQuery({
-        queryKey: ['custom-entities'],
-        queryFn: () => dataClient.entities.CustomEntity.list(),
-        initialData: []
-      });
       return customEntities.map(c => ({
         value: c.id,
         label: `${c.display_name} (${c.type_name})`
@@ -968,7 +969,7 @@ function EditEntityDialog({ entity, onClose, onSave }) {
 }
 
 // Create Participant Dialog Component
-function CreateParticipantDialog({ entity, onClose, onCreated }) {
+function CreateParticipantDialog({ entity, onClose, onCreated, user }) {
   const [formData, setFormData] = useState({
     first_name: '',
     last_name: '',

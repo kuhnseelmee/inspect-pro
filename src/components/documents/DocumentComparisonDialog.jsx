@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { data as dataClient } from '@/api/dataClient';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -22,13 +22,7 @@ export default function DocumentComparisonDialog({ isOpen, onClose, currentDocum
   const [comparison, setComparison] = useState(null);
   const [loading, setLoading] = useState(false);
 
-  useEffect(() => {
-    if (isOpen && currentDocument && previousDocument) {
-      loadComparison();
-    }
-  }, [isOpen, currentDocument?.id, previousDocument?.id]);
-
-  const loadComparison = async () => {
+  const loadComparison = useCallback(async () => {
     // Check if comparison is cached
     if (currentDocument.ai_analysis?.version_comparison?.compared_with_id === previousDocument.id) {
       setComparison(currentDocument.ai_analysis.version_comparison);
@@ -54,7 +48,13 @@ export default function DocumentComparisonDialog({ isOpen, onClose, currentDocum
     } finally {
       setLoading(false);
     }
-  };
+  }, [currentDocument, previousDocument]);
+
+  useEffect(() => {
+    if (isOpen && currentDocument && previousDocument) {
+      loadComparison();
+    }
+  }, [isOpen, currentDocument, previousDocument, loadComparison]);
 
   const getImpactColor = (impact) => {
     switch (impact) {

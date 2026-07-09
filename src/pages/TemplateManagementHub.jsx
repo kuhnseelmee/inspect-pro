@@ -3,7 +3,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { isAdmin } from '@/components/utils/permissions';
 import { data as dataClient } from '@/api/dataClient';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
@@ -71,7 +71,11 @@ export default function TemplateManagementHub() {
 
   const duplicateMutation = useMutation({
     mutationFn: async (template) => {
-      const { id, created_date, updated_date, created_by, ...templateData } = template;
+      const templateData = { ...template };
+      delete templateData.id;
+      delete templateData.created_date;
+      delete templateData.updated_date;
+      delete templateData.created_by;
       return dataClient.entities.DocumentTemplate.create({
         ...templateData,
         name: `${template.name} (Copy)`,

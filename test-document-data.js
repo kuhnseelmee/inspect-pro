@@ -1,5 +1,4 @@
 #!/usr/bin/env node
-
 /**
  * Test script to validate document data structure
  * Helps identify circular references or serialization issues
@@ -138,7 +137,7 @@ try {
   };
 
   const docData3 = createDocumentData(formData3, selectedFile3, user3, false);
-  const serialized3 = JSON.stringify(docData3, null, 2);
+  JSON.stringify(docData3, null, 2);
 
   // Check if tags were properly converted to strings
   const tagsAreStrings = docData3.tags.every(tag => typeof tag === 'string');

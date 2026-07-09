@@ -1,4 +1,5 @@
 // scripts/updateUserRole.js
+/* global process */
 import { createClient } from '@supabase/supabase-js';
 import * as dotenv from 'dotenv';
 import { fileURLToPath } from 'url';
@@ -95,7 +96,7 @@ async function updateUserRole(email, role = 'admin', permissionsRole = 'super_ad
 
     // Also try to update user_metadata in auth
     console.log('\nAttempting to update auth user metadata...');
-    const { data: { user: authUser }, error: authError } = await supabase.auth.getUser();
+    const { data: { user: authUser } } = await supabase.auth.getUser();
     
     if (authUser && authUser.email === email) {
       const { error: metadataError } = await supabase.auth.updateUser({

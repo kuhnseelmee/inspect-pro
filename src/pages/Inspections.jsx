@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useAuth } from '@/contexts/AuthContext';
-import { isAdmin, isInspector } from '@/components/utils/permissions';
+import { isAdmin, isInspector, canScheduleInspections } from '@/components/utils/permissions';
 import { data as dataClient } from '@/api/dataClient';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Link } from 'react-router-dom';

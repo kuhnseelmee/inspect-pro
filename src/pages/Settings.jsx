@@ -1,18 +1,22 @@
 import React, { useState, useEffect } from 'react';
 import { useMutation } from '@tanstack/react-query';
+import { Link } from 'react-router-dom';
 import { useAuth } from '@/contexts/AuthContext';
+import { useSignalLedger } from '@/contexts/SignalLedgerContext';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { User, Building2, Bell, Shield } from 'lucide-react';
+import { User, Building2, Shield, Link2, CheckCircle2, AlertTriangle } from 'lucide-react';
 import { toast } from 'sonner';
 import { getAuthAccountType, getAuthUserRole } from '@/utils/authUser';
 import CacheManager from '@/components/offline/CacheManager';
 import NotificationSettings from '@/components/settings/NotificationSettings';
+import { createPageUrl } from '@/utils';
 
 export default function Settings() {
   const { user, updateProfile } = useAuth();
+  const { isConnected, roleLabel, accessLevel } = useSignalLedger();
   const userRole = getAuthUserRole(user);
   const accountType = getAuthAccountType(user);
   const [formData, setFormData] = useState({
@@ -159,6 +163,52 @@ export default function Settings() {
 
         {/* Notification Settings - Admin Only */}
         {userRole === 'admin' && <NotificationSettings user={user} />}
+
+        {/* SignalLedger Integration */}
+        <Card className="bg-[#151b23] border-[#2d3748]">
+          <CardHeader className="border-b border-[#2d3748]">
+            <CardTitle className="text-xl text-white flex items-center gap-2">
+              <Link2 className="w-5 h-5 text-emerald-500" />
+              SignalLedger Integration
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="p-6 space-y-4">
+            <div className="flex flex-wrap items-center gap-3">
+              {isConnected ? (
+                <span className="inline-flex items-center gap-2 rounded-full bg-emerald-500/20 px-3 py-1 text-xs font-medium text-emerald-400">
+                  <CheckCircle2 className="w-4 h-4" />
+                  Connected
+                </span>
+              ) : (
+                <span className="inline-flex items-center gap-2 rounded-full bg-amber-500/20 px-3 py-1 text-xs font-medium text-amber-400">
+                  <AlertTriangle className="w-4 h-4" />
+                  Not connected
+                </span>
+              )}
+              <span className="inline-flex rounded-full bg-blue-500/20 px-3 py-1 text-xs font-medium text-blue-400">
+                {roleLabel || 'No SignalLedger role'}
+              </span>
+              <span className="inline-flex rounded-full bg-violet-500/20 px-3 py-1 text-xs font-medium text-violet-400">
+                Access: {accessLevel}
+              </span>
+            </div>
+            <p className="max-w-3xl text-sm text-gray-400">
+              SignalLedger powers connected timeline, evidence, audit, status, and task views. Local Supabase login still controls inspect-pro access.
+            </p>
+            <div className="flex flex-wrap gap-3">
+              <Button asChild className="bg-emerald-500 hover:bg-emerald-600 text-white">
+                <Link to={createPageUrl('Integrations')}>
+                  Manage integration
+                </Link>
+              </Button>
+              <Button asChild variant="outline" className="border-[#2d3748] text-gray-300 hover:bg-[#1a2128] hover:text-white">
+                <Link to={createPageUrl('Integrations')}>
+                  Open SignalLedger views
+                </Link>
+              </Button>
+            </div>
+          </CardContent>
+        </Card>
 
         {/* Cache Manager */}
         <CacheManager />

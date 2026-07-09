@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { data as dataClient } from '@/api/dataClient';
 import { useQuery } from '@tanstack/react-query';
 import { Button } from '@/components/ui/button';
@@ -39,13 +39,7 @@ export default function EnhancedTagInput({
     initialData: [],
   });
 
-  useEffect(() => {
-    if (showAISuggestions && fileUrl && documentType) {
-      fetchAISuggestions();
-    }
-  }, [fileUrl, documentType]);
-
-  const fetchAISuggestions = async () => {
+  const fetchAISuggestions = useCallback(async () => {
     setLoadingSuggestions(true);
     try {
       const response = await dataClient.functions.invoke('suggestDocumentTags', {
@@ -63,7 +57,13 @@ export default function EnhancedTagInput({
     } finally {
       setLoadingSuggestions(false);
     }
-  };
+  }, [description, documentType, fileUrl, title]);
+
+  useEffect(() => {
+    if (showAISuggestions && fileUrl && documentType) {
+      fetchAISuggestions();
+    }
+  }, [documentType, fetchAISuggestions, fileUrl, showAISuggestions]);
 
   const handleAddTag = () => {
     if (!tagInput.trim()) return;

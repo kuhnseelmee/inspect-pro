@@ -1,15 +1,12 @@
 import React, { useState } from 'react';
-import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { useAuth } from '@/contexts/AuthContext';
+import { useQuery } from '@tanstack/react-query';
 import { data as dataClient } from '@/api/dataClient';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
+import { Card, CardContent } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
 import {
   Search,
-  Plus,
   Calendar,
   DollarSign,
   AlertCircle,
@@ -20,13 +17,10 @@ import {
   Phone
 } from 'lucide-react';
 import { format } from 'date-fns';
-import { toast } from 'sonner';
 
 export default function PropertyLogs() {
   const urlParams = new URLSearchParams(window.location.search);
   const propertyId = urlParams.get('property_id');
-  const queryClient = useQueryClient();
-  const { user } = useAuth();
 
   const [searchTerm, setSearchTerm] = useState('');
   const [activeTab, setActiveTab] = useState('provider');

@@ -1618,7 +1618,18 @@ const createIntegrationProxy = (path, overrides = {}) => {
   });
 };
 
-const integrationAvailability = new Set(['Core.UploadFile']);
+const integrationAvailability = new Set([
+  'Core.UploadFile',
+  'SignalLedger.connect',
+  'SignalLedger.me',
+  'SignalLedger.refresh',
+  'SignalLedger.disconnect',
+  'SignalLedger.timeline.list',
+  'SignalLedger.evidence.list',
+  'SignalLedger.audits.list',
+  'SignalLedger.status.list',
+  'SignalLedger.tasks.list',
+]);
 const isIntegrationAvailable = (namespace, method) => {
   return integrationAvailability.has(`${namespace}.${method}`);
 };

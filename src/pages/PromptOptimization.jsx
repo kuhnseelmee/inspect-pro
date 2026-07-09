@@ -1,23 +1,17 @@
 import React, { useState } from 'react';
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { useQuery, useMutation } from '@tanstack/react-query';
 import { data as dataClient } from '@/api/dataClient';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { 
   TrendingUp, 
   Zap, 
   CheckCircle2, 
-  XCircle, 
-  RefreshCw,
   Lightbulb,
-  BarChart3,
-  AlertTriangle
 } from 'lucide-react';
 import { toast } from 'sonner';
 
 export default function PromptOptimization() {
-  const queryClient = useQueryClient();
   const [selectedModule, setSelectedModule] = useState(null);
 
   const { data: feedback = [] } = useQuery({

@@ -1,37 +1,19 @@
 import React, { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { data as dataClient } from '@/api/dataClient';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
+import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import {
   FileText,
-  ClipboardList,
-  Calendar,
   Filter,
   Search,
   AlertCircle,
-  CheckCircle2,
-  XCircle,
   Clock
 } from 'lucide-react';
 import WorkOrderDraftCard from './WorkOrderDraftCard';
 import DraftReviewDialog from './DraftReviewDialog';
-
-const sourceTypeLabels = {
-  inspection: { label: 'Inspection', icon: ClipboardList, color: 'text-blue-600' },
-  document: { label: 'Document', icon: FileText, color: 'text-green-600' },
-  maintenance_schedule: { label: 'Maintenance', icon: Calendar, color: 'text-purple-600' }
-};
-
-const statusConfig = {
-  pending: { label: 'Pending Review', icon: Clock, variant: 'default' },
-  approved: { label: 'Approved', icon: CheckCircle2, variant: 'success' },
-  rejected: { label: 'Rejected', icon: XCircle, variant: 'destructive' },
-  merged: { label: 'Created', icon: CheckCircle2, variant: 'secondary' }
-};
 
 export default function WorkOrderDraftsList() {
   const [selectedDraft, setSelectedDraft] = useState(null);

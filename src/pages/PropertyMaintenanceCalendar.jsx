@@ -1,5 +1,4 @@
 import React, { useState, useMemo } from 'react';
-import { useAuth } from '@/contexts/AuthContext';
 import { data as dataClient } from '@/api/dataClient';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { DragDropContext, Droppable, Draggable } from '@hello-pangea/dnd';
@@ -17,18 +16,15 @@ import {
   Clock,
   MapPin,
   User,
-  AlertCircle,
-  CheckCircle2
+  AlertCircle
 } from 'lucide-react';
 import { format } from 'date-fns';
 import { toast } from 'sonner';
 import MaintenanceEventDialog from '@/components/maintenance/MaintenanceEventDialog';
 import ReminderSetupDialog from '@/components/maintenance/ReminderSetupDialog';
-import MobileSelect from '@/components/mobile/MobileSelect';
 import MaintenanceCalendarView from '@/components/maintenance/MaintenanceCalendarView';
 
 export default function PropertyMaintenanceCalendar() {
-  const { user } = useAuth();
   const [selectedEvent, setSelectedEvent] = useState(null);
   const [isEventDialogOpen, setIsEventDialogOpen] = useState(false);
   const [isReminderDialogOpen, setIsReminderDialogOpen] = useState(false);
@@ -61,22 +57,6 @@ export default function PropertyMaintenanceCalendar() {
     queryFn: () => dataClient.entities.WorkOrder.list('-scheduled_date'),
     staleTime: 5 * 60 * 1000,
     initialData: [],
-  });
-
-  const { data: maintenanceLogs = [] } = useQuery({
-    queryKey: ['maintenance-logs', 'calendar'],
-    queryFn: () => dataClient.entities.ProviderMaintenanceLog.list('-date_of_action'),
-    staleTime: 5 * 60 * 1000,
-    initialData: [],
-    enabled: filters.showHistorical,
-  });
-
-  const { data: repairLogs = [] } = useQuery({
-    queryKey: ['repair-logs', 'calendar'],
-    queryFn: () => dataClient.entities.LessorRepairRegister.list('-date_reported'),
-    staleTime: 5 * 60 * 1000,
-    initialData: [],
-    enabled: filters.showHistorical,
   });
 
   const { data: staff = [] } = useQuery({
@@ -546,7 +526,7 @@ export default function PropertyMaintenanceCalendar() {
                                             <span className="font-medium">{format(date, 'MMM d, h:mm a')}</span>
                                           </div>
                                         );
-                                      } catch (e) {
+                                      } catch (_error) {
                                         return null;
                                       }
                                     })()}

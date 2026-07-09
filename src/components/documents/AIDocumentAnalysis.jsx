@@ -1,59 +1,12 @@
-import React, { useState } from 'react';
-import { data as dataClient } from '@/api/dataClient';
-import { useMutation, useQueryClient } from '@tanstack/react-query';
+import React from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { 
-  Sparkles, 
-  AlertTriangle, 
-  CheckCircle2, 
-  FileText, 
-  Calendar,
-  DollarSign,
-  Users,
-  XCircle,
-  Loader2,
-  RefreshCw,
-  Wrench,
-  Plus
-} from 'lucide-react';
+import { Sparkles, AlertTriangle, FileText, Calendar, DollarSign, Users, XCircle, Loader2, RefreshCw } from 'lucide-react';
 import { format } from 'date-fns';
-import { toast } from 'sonner';
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
-import { Textarea } from '@/components/ui/textarea';
-import { Label } from '@/components/ui/label';
-import MobileSelect from '@/components/mobile/MobileSelect';
 
 export default function AIDocumentAnalysis({ document, onReanalyze }) {
   const analysis = document?.ai_analysis;
-  const queryClient = useQueryClient();
-  const [creatingWorkOrder, setCreatingWorkOrder] = useState(null);
-  const [workOrderNotes, setWorkOrderNotes] = useState('');
-
-  const createWorkOrderMutation = useMutation({
-    mutationFn: async ({ issue, propertyId }) => {
-      const workOrderData = {
-        title: issue.description?.substring(0, 100) || 'Issue from document analysis',
-        description: `${issue.description}\n\nDetected from document: ${document.title}\nAI Reasoning: ${issue.reasoning || 'N/A'}${workOrderNotes ? '\n\nAdditional Notes: ' + workOrderNotes : ''}`,
-        property_id: propertyId,
-        category: issue.suggested_category || 'general_maintenance',
-        priority: issue.suggested_priority || 'medium',
-        status: 'draft',
-        document_ids: [document.id]
-      };
-      return await dataClient.entities.WorkOrder.create(workOrderData);
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['workOrders'] });
-      toast.success('Work order created from AI-detected issue');
-      setCreatingWorkOrder(null);
-      setWorkOrderNotes('');
-    },
-    onError: (error) => {
-      toast.error('Failed to create work order: ' + error.message);
-    }
-  });
 
   if (!document?.ai_enabled) {
     return null;
@@ -155,7 +108,9 @@ export default function AIDocumentAnalysis({ document, onReanalyze }) {
                   </p>
                 );
               }
-            } catch {}
+            } catch (error) {
+              console.debug('Failed to format analysis timestamp', error);
+            }
             return null;
           })()}
         </CardContent>

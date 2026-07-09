@@ -153,7 +153,8 @@ additional_redirect_urls = [
   "http://localhost:5175",
   "http://127.0.0.1:5175",
   "http://127.0.0.1:3000",
-  "https://127.0.0.1:3000"
+  "https://127.0.0.1:3000",
+  "https://inspectpro.frankai.online"
 ]
 # How long tokens are valid for, in seconds. Defaults to 3600 (1 hour), maximum 604,800 (1 week).
 jwt_expiry = 3600

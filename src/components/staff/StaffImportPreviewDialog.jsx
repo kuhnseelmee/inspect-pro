@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useCallback, useEffect } from 'react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -26,7 +26,7 @@ export default function StaffImportPreviewDialog({ isOpen, onClose, onImportComp
   const [selectedEmails, setSelectedEmails] = useState(new Set());
   const [searchTerm, setSearchTerm] = useState('');
 
-  const loadPreview = async () => {
+  const loadPreview = useCallback(async () => {
     setLoading(true);
     try {
       const { data: result } = await dataClient.functions.invoke('previewStaff');
@@ -39,13 +39,13 @@ export default function StaffImportPreviewDialog({ isOpen, onClose, onImportComp
     } finally {
       setLoading(false);
     }
-  };
+  }, []);
 
-  React.useEffect(() => {
+  useEffect(() => {
     if (isOpen && !staffData) {
       loadPreview();
     }
-  }, [isOpen]);
+  }, [isOpen, staffData, loadPreview]);
 
   const filteredStaff = staffData?.staff?.filter(member =>
     member.staff_name?.toLowerCase().includes(searchTerm.toLowerCase()) ||
